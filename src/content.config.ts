@@ -5,6 +5,8 @@ import { projectStats } from './lib/project-stats';
 
 // strictObject everywhere: an unexpected key (e.g. `phone`) fails the build.
 
+/** A two-line heading: the second line is set in a softer colour. */
+const heading = z.tuple([z.string(), z.string()]);
 const link = z.strictObject({ label: z.string(), url: z.url() });
 
 const profile = defineCollection({
@@ -23,10 +25,8 @@ const profile = defineCollection({
       z.strictObject({
         name: z.string(),
         url: z.url(),
-        icon: z.string(),
-        /** Shown beside the name on Contact, e.g. "@amit9838". */
+        /** Shown beside the name in the About section, e.g. "@amit9838". */
         handle: z.string(),
-        inHeader: z.boolean().default(false),
       }),
     ),
   }),
@@ -36,13 +36,15 @@ const brand = defineCollection({
   loader: file('src/content/brand.yaml'),
   schema: z.strictObject({
     name: z.string(),
-    /** Small label above the headline. */
-    eyebrow: z.string(),
-    headline: z.string(),
+    headline: heading,
     intro: z.string(),
-    /** First-person note in the "Behind Aquilox" section. */
+    /** First-person note in the About section. */
+    aboutHeading: heading,
     about: z.string(),
+    footerHeading: heading,
     portfolio: z.url(),
+    /** The studio's GitHub organisation. */
+    github: z.url(),
     /** Apps being built, shown without links. */
     upcoming: z.array(z.strictObject({ name: z.string(), desc: z.string(), status: z.string() })),
   }),
@@ -53,27 +55,41 @@ const projects = defineCollection({
   schema: ({ image }) =>
     z.strictObject({
       name: z.string(),
-      /** App icon shown beside the name on flagship cards. */
       icon: image().optional(),
       tier: z.enum(['flagship', 'showcase', 'compact']),
       order: z.number(),
+      /** Two-line tagline under the app's name; required for apps shown on the page. */
+      headline: heading.optional(),
       desc: z.string(),
-      /** Where it runs, e.g. "Web" or "Android". Shown on showcase sections. */
+      /** Where it runs, e.g. "Web" or "Android". Shown under the app's orb in the hero. */
       platform: z.string().optional(),
-      /** Cost and licence, e.g. "Free · Open source". */
-      price: z.string().optional(),
-      /** Not released yet: the showcase section shows a "Coming soon" tag. */
-      comingSoon: z.boolean().default(false),
-      /** Short feature bullets for flagship and showcase sections. */
-      features: z.array(z.string()).optional(),
-      /** Colour set for a showcase section (tokens in global.css). */
-      hue: z.enum(['blue', 'green', 'gold', 'copper']).optional(),
-      /** Where to get it, e.g. ["Flathub", "Snap Store"]. */
-      availableOn: z.array(z.string()).optional(),
-      /** Screenshot for the app's panel; without one the panel shows the icon or name. */
-      screenshot: image().optional(),
-      /** Optional screenshot shown instead of `screenshot` in the light theme. */
-      screenshotLight: image().optional(),
+      /** Release status shown after the name, e.g. "coming soon". */
+      status: z.string().optional(),
+      /** Grain artwork behind the app's screenshot and in its hero orb. */
+      texture: image().optional(),
+      screenshot: z.strictObject({ image: image(), alt: z.string() }).optional(),
+      /** Feature list under a full app section. */
+      features: z
+        .strictObject({
+          title: z.string(),
+          items: z.array(
+            z.strictObject({
+              /** Iconify name of a line icon, e.g. `lucide:wind`. */
+              icon: z.string(),
+              name: z.string(),
+              note: z.string(),
+            }),
+          ),
+        })
+        .optional(),
+      /** Request timing chart. The numbers must match the app's screenshot. */
+      timing: z
+        .strictObject({
+          title: z.string(),
+          note: z.string(),
+          steps: z.array(z.strictObject({ label: z.string(), ms: z.number().positive() })),
+        })
+        .optional(),
       stack: z.array(z.string()).default([]),
       links: z.array(link).min(1),
       repo: z
@@ -87,33 +103,19 @@ const projects = defineCollection({
       downloads: z.number().int().nonnegative().optional(), // fallback
       /** Number of distinct Linux distros packaging it (Repology: one per distro, not per release). */
       distros: z.number().int().positive().optional(),
-      /** A short verbatim quote from a review. */
+      /** Press quote: `text` is verbatim from the review, `about` finishes the sentence. */
       quote: z
-        .strictObject({ text: z.string().max(160), source: z.string(), url: z.url() })
-        .optional(),
-      /** Outlets that covered the project. */
-      featuredBy: z
-        .array(
-          z.strictObject({
-            name: z.string(),
-            url: z.url(),
-            /** Iconify name, e.g. `simple-icons:youtube`. */
-            icon: z.string(),
-            /** Brand colour of the icon and underline. */
-            color: z.enum(['red', 'orange', 'teal']),
-          }),
-        )
-        .optional(),
-      /** A claim shown on the card, backed by a screenshot that opens in a dialog. */
-      evidence: z
         .strictObject({
-          text: z.string(),
-          button: z.string(),
-          image: image(),
-          alt: z.string(),
-          caption: z.string(),
+          text: z.string().max(160),
+          about: z.string(),
+          source: z.string(),
+          url: z.url(),
         })
         .optional(),
+      /** Other outlets that covered the project. */
+      featuredBy: z.array(z.strictObject({ name: z.string(), url: z.url() })).optional(),
+      /** A claim backed by a screenshot. */
+      evidence: z.strictObject({ text: z.string(), image: image(), alt: z.string() }).optional(),
     }),
 });
 

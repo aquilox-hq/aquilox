@@ -6,15 +6,9 @@ import { Icon } from 'astro-icon/components';
   type="button"
   data-theme-toggle
   aria-label="Toggle colour theme"
-  class="flex size-11 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-strong transition-colors hover:text-accent-ink"
+  class="flex size-11 cursor-pointer items-center justify-center rounded-full text-strong transition-colors hover:bg-tile"
 >
-  <Icon
-    is:inline
-    name="lucide:contrast"
-    size={23}
-    class="[&_path]:fill-current"
-    aria-hidden="true"
-  />
+  <Icon name="lucide:moon" size={19} aria-hidden="true" />
 </button>
 
 <script>

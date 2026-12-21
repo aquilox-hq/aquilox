@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { slug } from '../lib/format';
+import AppHeading from './AppHeading.astro';
+import ButtonRow from './ButtonRow.astro';
+import GrainPanel from './GrainPanel.astro';
+
+/** A half-width app: screenshot panel, then heading, description and links. */
+interface Props {
+  project: CollectionEntry<'projects'>['data'];
+  layout: 'card' | 'phone';
+}
+const { project: p, layout } = Astro.props;
+---
+
+<article
+  id={slug(p.name)}
+  class="border-line px-2 pt-2 pb-10 not-first:border-t md:px-3 md:pt-3 md:pb-12 md:not-first:border-t-0 md:not-first:border-l"
+>
+  {p.texture && p.screenshot && (
+    <GrainPanel texture={p.texture} screenshot={p.screenshot} layout={layout} />
+  )}
+  <div class="px-3 pt-8 md:px-5 md:pt-9">
+    <AppHeading project={p} />
+    <p class="mt-3.5 max-w-[460px] text-body">{p.desc}</p>
+    <ButtonRow links={p.links} class="mt-[22px]" />
+  </div>
+</article>

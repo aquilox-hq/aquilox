@@ -1,10 +1,13 @@
 ---
+/** The page frame: a centred column between two hairlines. Everything on the page sits in one. */
 interface Props {
   class?: string;
 }
 const { class: className } = Astro.props;
 ---
 
-<div class:list={['mx-auto box-border w-full max-w-[1200px] px-5 sm:px-10', className]}>
-  <slot />
+<div class="px-3 md:px-0">
+  <div class:list={['mx-auto max-w-frame border-x border-line', className]}>
+    <slot />
+  </div>
 </div>

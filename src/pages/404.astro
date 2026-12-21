@@ -1,21 +1,26 @@
 ---
 import Button from '../components/Button.astro';
 import Constellation from '../components/Constellation.astro';
+import Container from '../components/Container.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Page not found" description="The page you’re looking for doesn’t exist." noindex>
-  <p class="m-0 mb-3 text-base font-medium text-muted sm:text-lg">404</p>
-  <h1 class="m-0 font-serif text-[clamp(37px,5vw+18px,50px)] leading-[1.1] font-semibold tracking-[-0.5px]">
-    Page Not Found
-  </h1>
-  <p class="m-0 mt-4 text-lg text-body sm:text-xl">
-    This star isn’t on the map. The page you’re looking for doesn’t exist.
-  </p>
-  <div class="mt-8">
-    <Button href="/" icon="lucide:arrow-left">
-      Back to Aquilox
-    </Button>
+  <div class="border-b border-line">
+    <Container class="px-5 pt-10 pb-[88px] md:px-8">
+      <p class="mb-2.5 text-[15px] text-muted">404</p>
+      <h1 class="text-[clamp(2.625rem,5vw,3.875rem)] leading-[1.06] tracking-[-0.045em]">
+        Page Not Found
+      </h1>
+      <p class="mt-5 max-w-[460px] text-lg text-body">
+        This star isn’t on the map. The page you’re looking for doesn’t exist.
+      </p>
+      <div class="mt-[30px]">
+        <Button href="/" icon="arrow-left">
+          Back to Aquilox
+        </Button>
+      </div>
+      <Constellation class="mt-14 max-w-[360px]" />
+    </Container>
   </div>
-  <Constellation class="mt-14 max-w-[360px] opacity-60" />
 </BaseLayout>

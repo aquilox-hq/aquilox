@@ -6,6 +6,3 @@ export const isExternal = (href: string) => /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.tes
 /** Prefix an internal path with the deploy base (empty at the domain root). */
 export const url = (path = '/') =>
   isExternal(path) ? path : `${BASE}${path.startsWith('/') ? path : `/${path}`}`;
-
-/** Path without the base and trailing slash, for "current page" checks. */
-export const routeOf = (pathname: string) => pathname.slice(BASE.length).replace(/\/$/, '') || '/';

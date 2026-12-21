@@ -1,125 +1,66 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
-import { Icon } from 'astro-icon/components';
-import { fullCount } from '../lib/format';
-import AppVisual from './AppVisual.astro';
-import Button from './Button.astro';
+import { slug } from '../lib/format';
+import AppHeading from './AppHeading.astro';
+import ButtonRow from './ButtonRow.astro';
 import Container from './Container.astro';
+import GrainPanel from './GrainPanel.astro';
+import LineIcon from './LineIcon.astro';
 
-type Project = CollectionEntry<'projects'>['data'];
-
+/**
+ * A full-width app section: heading, screenshot panel beside a quiet tile, then its features.
+ * The default slot fills the tile, above the app's links.
+ */
 interface Props {
-  project: Project;
-  /** Put the visual on the left. */
-  flip?: boolean;
+  project: CollectionEntry<'projects'>['data'];
+  /** `fit` shows the whole screenshot after it; `bleed` puts the tile first and crops the screenshot. */
+  layout: 'fit' | 'bleed';
 }
-
-const { project: p, flip = false } = Astro.props;
-const id = p.name.toLowerCase().replace(/\W+/g, '-');
-// The Website link (else the first link) is the main action; any others are secondary.
-const main = p.links.find((l) => l.label === 'Website') ?? p.links[0];
-const others = p.links.filter((l) => l !== main);
-const icons: Record<string, string> = {
-  GitHub: 'lucide:github',
-  Website: 'lucide:globe',
-  Download: 'lucide:download',
-};
+const { project: p, layout } = Astro.props;
 ---
 
-<section
-  id={id}
-  aria-labelledby={`${id}-title`}
-  data-hue={p.hue}
-  class="bg-hue-wash py-10 sm:py-16 lg:flex lg:min-h-[720px] lg:items-center"
->
-  <Container class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-    <div class:list={['min-w-0', flip && 'lg:order-2']}>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        {p.platform && (
-          <span class="text-[13px] font-semibold tracking-[0.06em] text-hue-ink uppercase">
-            {p.platform}
-          </span>
-        )}
-        {p.comingSoon && (
-          <span class="rounded-full bg-hue px-3 py-0.5 text-xs font-semibold text-on-hue">
-            Coming soon
-          </span>
-        )}
-        {p.price && (
-          <span class="rounded-full bg-hue-soft px-3 py-0.5 text-xs text-hue-ink">{p.price}</span>
-        )}
-        {p.stars ? (
-          <span class="flex items-center gap-1.5 text-sm text-body">
-            <Icon
-              is:inline
-              name="lucide:star"
-              size={14}
-              class="text-hue-ink [&_path]:fill-current"
-              aria-hidden="true"
-            />
-            <strong class="font-semibold text-strong">{fullCount(p.stars)}</strong> GitHub stars
-          </span>
-        ) : null}
-        {p.availableOn?.map((a) => (
-          <span class="rounded-full border border-line-strong px-3 py-0.5 text-xs text-body">
-            {a}
-          </span>
-        ))}
+<section id={slug(p.name)} class="border-b border-line">
+  <Container>
+    <div class="grid items-end gap-x-12 gap-y-5 px-5 pt-[72px] pb-7 md:grid-cols-2 md:px-8 md:pt-[104px] md:pb-9">
+      <div>
+        <AppHeading project={p} />
       </div>
-      <div class="mt-4 flex items-center gap-4 sm:gap-5">
-        {p.icon && (
-          <Image
-            src={p.icon}
-            alt=""
-            width={72}
-            height={72}
-            class="size-12 shrink-0 sm:size-[72px]"
-          />
-        )}
-        <h2
-          id={`${id}-title`}
-          class="m-0 font-serif text-[44px] leading-[1.1] font-semibold tracking-[-1px] text-strong sm:text-[64px]"
-        >
-          {p.name}
-        </h2>
+      <p class="max-w-[480px] text-[17px] text-body">{p.desc}</p>
+    </div>
+    <div
+      class:list={[
+        'grid gap-2 px-2 pb-2 md:gap-3 md:px-3 md:pb-3',
+        layout === 'fit' ? 'md:grid-cols-[2fr_1fr]' : 'md:grid-cols-[1fr_2fr]',
+      ]}
+    >
+      {p.texture && p.screenshot && (
+        <GrainPanel texture={p.texture} screenshot={p.screenshot} layout={layout} />
+      )}
+      <div
+        class:list={[
+          'flex flex-col justify-between gap-8 rounded-panel bg-tile p-6 md:p-8',
+          layout === 'bleed' && 'order-first',
+        ]}
+      >
+        <slot />
+        <ButtonRow links={p.links} />
       </div>
-      <p class="m-0 mt-5 max-w-[460px] text-lg text-body sm:text-xl">{p.desc}</p>
-      {p.features && (
-        <ul class="m-0 mt-7 grid list-none gap-x-6 gap-y-3 p-0 sm:grid-cols-2">
-          {p.features.map((f) => (
-            <li class="flex gap-2.5 text-base text-body">
-              <Icon
-                name="lucide:check"
-                size={18}
-                class="mt-[3px] shrink-0 text-hue-ink"
-                aria-hidden="true"
-              />
-              {f}
+    </div>
+    {p.features && (
+      <div class="grid gap-x-12 gap-y-8 px-5 pt-10 pb-[52px] md:grid-cols-[1fr_2fr] md:px-8 md:pt-14 md:pb-[72px]">
+        <h3 class="max-w-[260px] text-[21px] leading-[1.3] tracking-[-0.02em]">
+          {p.features.title}
+        </h3>
+        <ul class="grid gap-x-12 gap-y-[22px] xs:grid-cols-2 xs:gap-y-8">
+          {p.features.items.map((f) => (
+            <li>
+              <LineIcon name={f.icon} class="mb-3" />
+              <span class="font-medium">{f.name}</span>
+              <p class="mt-1.5 text-[15px] text-body">{f.note}</p>
             </li>
           ))}
         </ul>
-      )}
-      <div class="mt-8 flex flex-wrap gap-3">
-        {main && (
-          <Button href={main.url} variant="hue" shape="pill" icon={icons[main.label]}>
-            {main.label}
-          </Button>
-        )}
-        {others.map((l) => (
-          <Button href={l.url} variant="outline" shape="pill" icon={icons[l.label]}>
-            {l.label}
-          </Button>
-        ))}
       </div>
-    </div>
-    <AppVisual
-      name={p.name}
-      icon={p.icon}
-      screenshot={p.screenshot}
-      screenshotLight={p.screenshotLight}
-      ratio="aspect-[16/11]"
-      class="w-full"
-    />
+    )}
   </Container>
 </section>

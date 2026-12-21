@@ -4,115 +4,126 @@ mousam:
   icon: ../assets/projects/mousam.svg
   tier: flagship
   order: 1
-  desc: A native Linux weather app with AQI, hourly and 7-day graphs, a compact mode and 21 languages.
-  hue: blue
-  screenshot: ../assets/projects/mousam-screenshot.png
+  headline: [A native weather app, made for Linux]
+  desc: AQI, hourly and 7-day graphs, a compact mode and 21 languages. Free and open source.
   platform: Linux
-  price: Free · Open source
-  availableOn: [Flathub, Snap Store, 10+ Linux distributions]
-  features: [Air quality (AQI), Hourly and 7-day graphs, Compact mode, 21 languages]
+  texture: ../assets/textures/mousam.webp
+  screenshot:
+    image: ../assets/projects/mousam-screenshot.png
+    alt: Mousam showing 25 degrees and moderate rain showers, with hourly forecast, wind, humidity, air pollution and the week ahead
+  features:
+    title: The whole forecast in one window
+    items:
+      - { icon: 'lucide:wind', name: Air quality, note: The AQI sits right beside the weather. }
+      - {
+          icon: 'lucide:chart-spline',
+          name: Hourly and 7-day graphs,
+          note: 'Temperature, wind and precipitation.',
+        }
+      - { icon: 'lucide:shrink', name: Compact mode, note: A smaller view when space is tight. }
+      - { icon: 'lucide:languages', name: 21 languages, note: 'On Flathub, Snap Store and more.' }
   stack: [Python, GTK4, Libadwaita]
   repo: amit9838/mousam
-  stars: 499
-  forks: 72
+  stars: 511
+  forks: 73
   flathub: io.github.amit9838.mousam
-  downloads: 129075
+  downloads: 137436
   distros: 10
+  # In full: "Mousam is more than a match for meteorological software made by the likes of Apple, Microsoft and Google."
   quote:
-    text: Mousam is more than a match for meteorological software made by the likes of Apple, Microsoft and Google.
+    text: More than a match
+    about: for weather apps from Apple, Microsoft and Google
     source: OMG! Ubuntu
     url: https://www.omgubuntu.co.uk/2024/10/mousam-modern-weather-app-for-linux
   featuredBy:
-    - name: DistroTube
-      url: 'https://www.youtube.com/watch?v=-IQ75MwPS0M'
-      icon: simple-icons:youtube
-      color: red
-    - name: OMG! Ubuntu
-      url: https://www.omgubuntu.co.uk/2024/10/mousam-modern-weather-app-for-linux
-      icon: lucide:newspaper
-      color: orange
-    - name: LinuxLinks
-      url: https://www.linuxlinks.com/mousam-weather-python/
-      icon: lucide:newspaper
-      color: teal
+    - { name: DistroTube, url: 'https://www.youtube.com/watch?v=-IQ75MwPS0M' }
+    - { name: LinuxLinks, url: 'https://www.linuxlinks.com/mousam-weather-python/' }
   evidence:
-    text: Google’s AI Overview names Mousam the “best overall desktop” weather app on Linux.
-    button: See screenshot
+    text: Google’s AI Overview names Mousam the “best overall desktop” weather app on Linux. November 2026; AI results can vary.
     image: ../assets/mousam-google-ai-overview.png
-    alt: 'Google search for “best weather app on linux”. The AI Overview says Mousam is widely considered one of the best modern weather apps on Linux and lists it first as “Best overall desktop app”, ahead of GNOME Weather and Meteo.'
-    caption: Google search for “best weather app on linux”, November 2026. AI-generated results can vary by person and over time.
+    alt: Google search for best weather app on linux. The AI Overview lists Mousam first, as best overall desktop app.
   links:
+    - { label: Visit website, url: 'https://mousam.aquilox.com/' }
     - { label: GitHub, url: 'https://github.com/amit9838/mousam' }
-    - { label: Flathub, url: 'https://flathub.org/apps/io.github.amit9838.mousam' }
-    - { label: Snap Store, url: 'https://snapcraft.io/mousam' }
-    - { label: Website, url: 'https://mousam.aquilox.com/' }
 wayfare:
   name: Wayfare
   icon: ../assets/projects/wayfare-icon.png
   tier: showcase
   order: 2
-  hue: copper
-  screenshot: ../assets/projects/wayfare.png
-  screenshotLight: ../assets/projects/wayfare-light-theme.png
+  headline: ['A fast, native API client', for REST and GraphQL]
+  desc: Written in Go, for macOS, Windows and Linux. With scripts, collection runs, load testing and an MCP client. Free and open source.
   platform: Desktop
-  price: Free · Open source · Beta
-  desc: A fast, native API client for REST and GraphQL, written in Go — with scripts, collection runs, load testing and an MCP client.
-  availableOn: [macOS, Windows, Linux]
+  status: in beta
+  texture: ../assets/textures/wayfare.webp
+  screenshot:
+    image: ../assets/projects/wayfare-app.webp
+    alt: Wayfare sending a POST request, with a timing breakdown and JSON response
   features:
-    [
-      Timing breakdown for every request,
-      Scripts and tests that run Postman’s too,
-      Run whole collections and export JUnit,
-      Import Postman collections and cURL,
-    ]
+    title: Bring what you already have
+    items:
+      - {
+          icon: 'lucide:import',
+          name: Import Postman collections,
+          note: Paste in cURL commands too.,
+        }
+      - {
+          icon: 'lucide:square-code',
+          name: Scripts and tests,
+          note: It runs the ones you wrote for Postman.,
+        }
+      - {
+          icon: 'lucide:list-checks',
+          name: Run whole collections,
+          note: Then export the results as JUnit.,
+        }
+      - { icon: 'lucide:gauge', name: Load testing and MCP, note: Both built in. }
+  timing:
+    title: See where every request spends its time
+    note: The sample request shown here.
+    steps:
+      - { label: DNS, ms: 88 }
+      - { label: TCP, ms: 336 }
+      - { label: TLS, ms: 516 }
+      - { label: Waiting, ms: 781 }
   stack: [Go, Wails, SolidJS]
-  repo: amit9838/wayfare
+  repo: aquilox-hq/wayfare
   links:
-    - { label: Download, url: 'https://github.com/amit9838/wayfare/releases' }
-    - { label: GitHub, url: 'https://github.com/amit9838/wayfare' }
+    - { label: Download, url: 'https://github.com/aquilox-hq/wayfare/releases' }
+    - { label: Website, url: 'https://wayfare.aquilox.com' }
+    - { label: GitHub, url: 'https://github.com/aquilox-hq/wayfare' }
 brewlens:
   name: BrewLens
   icon: ../assets/projects/brewlens-icon.png
   tier: showcase
   order: 3
-  hue: green
-  screenshot: ../assets/projects/brewlens.png
+  headline: [Every Homebrew app, without the Terminal]
+  desc: Browse apps, see versions and what’s trending, and check downloads are genuine. No account, nothing to install, and everything stays in your browser.
   platform: Web
-  price: Free · Open source
-  desc: Browse every app and see how to install it without opening the Terminal. Nothing to install, no account, and everything stays in your browser.
-  features:
-    [
-      Browse every Homebrew app,
-      See versions and what’s trending,
-      Check downloads are genuine,
-      Import and export your app list,
-    ]
+  texture: ../assets/textures/brewlens.webp
+  screenshot:
+    image: ../assets/projects/brewlens.png
+    alt: BrewLens home page with a featured app, editor’s picks and the visitor’s shelf
   stack: [TypeScript]
   repo: amit9838/brewlens
-  stars: 41
+  stars: 43
   links:
+    - { label: Visit website, url: 'https://brewlens.aquilox.com/' }
     - { label: GitHub, url: 'https://github.com/amit9838/brewlens' }
-    - { label: Website, url: 'https://brewlens.aquilox.com/' }
 splitly:
   name: Splitly
   icon: ../assets/projects/splitly.svg
   tier: showcase
   order: 4
-  hue: gold
-  screenshot: ../assets/projects/splitly.png
+  headline: [Splits made easy, on Android]
+  desc: Share costs any way you like, then settle up in the fewest payments. For trips, flats and friends, in eight currencies.
   platform: Android
-  price: Free
-  comingSoon: true
-  desc: Splits made easy. Share costs any way you like, then settle up in the fewest payments.
-  features:
-    [
-      'Split equally, exactly, by percent or by shares',
-      'Groups for trips, flats and friends',
-      Settle up in the fewest payments,
-      'Light and dark themes, 8 currencies',
-    ]
+  status: coming soon
+  texture: ../assets/textures/splitly.webp
+  screenshot:
+    image: ../assets/projects/splitly-phone.webp
+    alt: Splitly home screen for a Trip to Goa group, with total spent and recent expenses
   links:
-    - { label: Website, url: 'https://splitly.aquilox.com/' }
+    - { label: Visit website, url: 'https://splitly.aquilox.com/' }
 focal:
   name: Focal
   tier: compact

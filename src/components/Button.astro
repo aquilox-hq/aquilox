@@ -4,45 +4,59 @@ import { tv, type VariantProps } from 'tailwind-variants';
 import Link from './Link.astro';
 
 const button = tv({
-  base: 'inline-flex min-h-[46px] items-center justify-center gap-2.5 text-base transition-[color,background-color,border-color,transform] active:translate-y-px motion-reduce:active:translate-y-0',
+  base: 'group relative inline-flex min-h-11 items-center justify-center rounded-full px-5.5 text-[15px] font-medium whitespace-nowrap transition-opacity duration-150 hover:opacity-80',
   variants: {
     variant: {
-      primary: 'bg-accent font-semibold text-on-accent hover:text-on-accent hover:brightness-110',
-      /** Fill in the section's own hue (inside a [data-hue] section). */
-      hue: 'bg-hue font-semibold text-on-hue hover:text-on-hue hover:brightness-110',
-      outline:
-        'border border-line-strong bg-surface font-medium text-strong hover:border-accent hover:text-accent-ink',
-    },
-    shape: {
-      /** Rounded rectangle with text. */
-      default: 'rounded-[10px] px-5',
-      /** Fully rounded, with text. */
-      pill: 'rounded-full px-5',
-      /** Icon only: pass `label` for screen readers. */
-      circle: 'size-[46px] shrink-0 rounded-full p-0',
+      primary: 'bg-pill text-on-pill',
+      outline: 'bg-surface text-strong shadow-pill',
     },
   },
-  defaultVariants: { variant: 'primary', shape: 'default' },
+  defaultVariants: { variant: 'primary' },
+});
+
+/** On hover or focus the label slides aside and the icon glides in, the way it points. */
+const reveal = tv({
+  slots: {
+    label:
+      'transition-transform duration-300 ease-out-soft group-hover:-translate-x-2.5 group-focus-visible:-translate-x-2.5 motion-reduce:transition-none',
+    glyph:
+      'absolute right-[11px] opacity-0 transition duration-300 ease-out-soft group-hover:translate-0 group-hover:opacity-100 group-focus-visible:translate-0 group-focus-visible:opacity-100 motion-reduce:transition-none',
+  },
+  variants: {
+    icon: {
+      'arrow-up-right': { glyph: '-translate-x-1.5 translate-y-1.5' },
+      'arrow-down': { glyph: '-translate-y-1.5' },
+      'arrow-left': {
+        label: 'group-hover:translate-x-2.5 group-focus-visible:translate-x-2.5',
+        glyph: 'right-auto left-[11px] translate-x-1.5',
+      },
+      download: { glyph: '-translate-y-1.5' },
+      mail: { glyph: 'translate-y-1.5' },
+    },
+  },
 });
 
 interface Props extends VariantProps<typeof button> {
   href: string;
-  /** Iconify name, e.g. `lucide:mail`. */
-  icon?: string;
-  /** Accessible name; required for icon-only (`circle`) buttons. */
-  label?: string;
+  /** Lucide icon revealed on hover. Links to other websites get `arrow-up-right` by default. */
+  icon?: VariantProps<typeof reveal>['icon'];
   class?: string;
 }
 
-const { href, icon, label, variant, shape, class: className } = Astro.props;
+const { href, variant, class: className } = Astro.props;
+const icon = Astro.props.icon ?? (href.startsWith('http') ? 'arrow-up-right' : undefined);
+const { label, glyph } = reveal({ icon });
 ---
 
-<Link
-  href={href}
-  variant="bare"
-  aria-label={label}
-  class={button({ variant, shape, class: className })}
->
-  {icon && <Icon name={icon} size={shape === 'circle' ? 20 : 18} aria-hidden="true" />}
-  <slot />
+<Link href={href} class={button({ variant, class: className })}>
+  {icon ? (
+    <>
+      <span class={label()}>
+        <slot />
+      </span>
+      <Icon name={`lucide:${icon}`} size={16} class={glyph()} aria-hidden="true" />
+    </>
+  ) : (
+    <slot />
+  )}
 </Link>

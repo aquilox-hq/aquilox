@@ -1,0 +1,22 @@
+---
+import Button from './Button.astro';
+
+/** An app's links as buttons: the first is the main action, the rest are outlined. */
+interface Props {
+  links: { label: string; url: string }[];
+  class?: string;
+}
+const { links, class: className } = Astro.props;
+---
+
+<div class:list={['flex flex-wrap gap-2.5', className]}>
+  {links.map((l, i) => (
+    <Button
+      href={l.url}
+      variant={i === 0 ? 'primary' : 'outline'}
+      icon={l.label === 'Download' ? 'download' : undefined}
+    >
+      {l.label}
+    </Button>
+  ))}
+</div>

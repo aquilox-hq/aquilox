@@ -1,9 +1,11 @@
 # The studio. Page copy for the landing page lives here; pages hold none.
 aquilox:
   name: Aquilox
-  eyebrow: '#Build something impactful'
-  headline: Well-crafted software for everyday life.
+  headline: [Well-crafted software, for everyday life]
   intro: Simple, thoughtful apps that stay out of your way.
-  about: I’m a software engineer. I build apps I wish existed, and keep them simple, fast and free of clutter. Mousam, my weather app, has been downloaded more than 130,000 times by people around the world.
+  aboutHeading: ['Hi, I’m Amit', I build apps I wish existed]
+  about: I’m a software engineer, and I keep my apps simple, fast and free of clutter.
   portfolio: https://amit9838.github.io/portfolio/
+  github: https://github.com/aquilox-hq
+  footerHeading: [Found a bug or have an idea?, Open an issue on the app’s repository]
   upcoming: []
