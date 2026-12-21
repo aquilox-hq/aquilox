@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components';
 import AppCard from '../components/AppCard.astro';
 import AppOrbs from '../components/AppOrbs.astro';
 import AppSection from '../components/AppSection.astro';
@@ -123,14 +124,23 @@ const org = {
           Email me
         </Button>
       </div>
-      <ul class="min-w-0 flex-[1_1_340px] max-xs:basis-full">
+      <ul class="-mx-3 min-w-0 flex-[1_1_340px] max-xs:basis-full">
         {contacts.map((c) => (
           <li class="border-t border-line last:border-b">
-            <Link href={c.url} class="group flex min-h-[59px] items-center justify-between gap-4">
+            <Link
+              href={c.url}
+              class="group relative flex min-h-[59px] items-center justify-between gap-4 px-3 duration-300 hover:bg-tile focus-visible:bg-tile"
+            >
               {c.name}
-              <span class="truncate text-[15px] text-muted transition-colors group-hover:text-strong">
+              <span class="truncate text-[15px] text-muted transition duration-300 ease-out-soft group-hover:-translate-x-7 group-hover:text-strong group-focus-visible:-translate-x-7 group-focus-visible:text-strong motion-reduce:transition-none">
                 {c.handle}
               </span>
+              <Icon
+                name="lucide:arrow-up-right"
+                size={18}
+                class="absolute right-3 -translate-x-1.5 translate-y-1.5 opacity-0 transition duration-300 ease-out-soft group-hover:translate-0 group-hover:opacity-100 group-focus-visible:translate-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
             </Link>
           </li>
         ))}

@@ -122,6 +122,16 @@ test('about links to the portfolio, each social and email', async ({ page }) => 
     await expect(about.getByRole('link', { name: new RegExp(`^${name}\\b`) })).toBeVisible();
 });
 
+test('contact rows reveal an arrow on hover', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'touch screens have no hover');
+  await page.goto('');
+  const row = page.locator('#about').getByRole('link', { name: /^LinkedIn/ });
+  const arrow = row.locator('svg');
+  await expect(arrow).toHaveCSS('opacity', '0');
+  await row.hover();
+  await expect(arrow).toHaveCSS('opacity', '1');
+});
+
 test('footer links to each app on the page and the GitHub organisation', async ({ page }) => {
   await page.goto('');
   const footer = page.locator('footer');
