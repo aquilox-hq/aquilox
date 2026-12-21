@@ -168,30 +168,30 @@ Create a component only when it is reused, makes a page easier to read, or repre
 
 **Reuse before you build.** Check `src/components/` and `src/lib/` first. These already exist:
 
-| Need                               | Use                                                                 |
-| ---------------------------------- | ------------------------------------------------------------------- |
-| Any link (internal or external)    | `Link.astro` (unstyled; pass classes)                               |
-| Link styled as a button            | `Button.astro` (`variant`: `primary` / `outline`; always a pill)    |
-| An app's links as buttons          | `ButtonRow.astro`                                                   |
-| Page frame (width and side rules)  | `Container.astro`                                                   |
-| Two-line section heading           | `SectionHeading.astro`                                              |
-| App logo, name and tagline         | `AppHeading.astro`                                                  |
-| A full app section                 | `AppSection.astro` (`layout`: `fit` / `bleed`; slot fills the tile) |
-| A half-width app                   | `AppCard.astro` (`layout`: `card` / `phone`)                        |
-| Screenshot on a grain texture      | `GrainPanel.astro`                                                  |
-| Thin outline icon beside text      | `LineIcon.astro` (feature lists)                                    |
-| Hero picture                       | `AppOrbs.astro`                                                     |
-| Press quote band                   | `PressBand.astro`                                                   |
-| Request timing bars                | `TimingChart.astro`                                                 |
-| Theme toggle                       | `ThemeToggle.astro`                                                 |
-| Header / footer                    | `Header.astro` / `Footer.astro`                                     |
-| Logo                               | `LogoMark.astro`                                                    |
-| Decorative art                     | `Constellation.astro` (404 page)                                    |
-| Document head / meta               | `Seo.astro` (rendered by `BaseLayout`)                              |
-| Internal path with the deploy base | `url()` from `src/lib/url.ts`                                       |
-| Content access                     | `getProfile`, `getBrand`, `getProjects` from `src/lib/content.ts`   |
-| Section navigation list            | `nav` from `src/lib/site.ts`                                        |
-| Number formatting                  | `fullCount`, `compactCount`, `slug` from `src/lib/format.ts`        |
+| Need                               | Use                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| Any link (internal or external)    | `Link.astro` (unstyled; pass classes)                                    |
+| Link styled as a button            | `Button.astro` (`variant`: `primary` / `outline`; `icon` shows on hover) |
+| An app's links as buttons          | `ButtonRow.astro`                                                        |
+| Page frame (width and side rules)  | `Container.astro`                                                        |
+| Two-line section heading           | `SectionHeading.astro`                                                   |
+| App logo, name and tagline         | `AppHeading.astro`                                                       |
+| A full app section                 | `AppSection.astro` (`layout`: `fit` / `bleed`; slot fills the tile)      |
+| A half-width app                   | `AppCard.astro` (`layout`: `card` / `phone`)                             |
+| Screenshot on a grain texture      | `GrainPanel.astro`                                                       |
+| Thin outline icon beside text      | `LineIcon.astro` (feature lists)                                         |
+| Hero picture                       | `AppOrbs.astro`                                                          |
+| Press quote band                   | `PressBand.astro`                                                        |
+| Request timing bars                | `TimingChart.astro`                                                      |
+| Theme toggle                       | `ThemeToggle.astro`                                                      |
+| Header / footer                    | `Header.astro` / `Footer.astro`                                          |
+| Logo                               | `LogoMark.astro`                                                         |
+| Decorative art                     | `Constellation.astro` (404 page)                                         |
+| Document head / meta               | `Seo.astro` (rendered by `BaseLayout`)                                   |
+| Internal path with the deploy base | `url()` from `src/lib/url.ts`                                            |
+| Content access                     | `getProfile`, `getBrand`, `getProjects` from `src/lib/content.ts`        |
+| Section navigation list            | `nav` from `src/lib/site.ts`                                             |
+| Number formatting                  | `fullCount`, `compactCount`, `slug` from `src/lib/format.ts`             |
 
 ### Variants
 

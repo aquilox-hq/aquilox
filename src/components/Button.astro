@@ -4,7 +4,7 @@ import { tv, type VariantProps } from 'tailwind-variants';
 import Link from './Link.astro';
 
 const button = tv({
-  base: 'inline-flex min-h-11 items-center justify-center gap-2.5 rounded-full px-5 text-[15px] font-medium whitespace-nowrap transition-opacity duration-150 hover:opacity-80',
+  base: 'group relative inline-flex min-h-11 items-center justify-center rounded-full px-5.5 text-[15px] font-medium whitespace-nowrap transition-opacity duration-150 hover:opacity-80',
   variants: {
     variant: {
       primary: 'bg-pill text-on-pill',
@@ -14,17 +14,49 @@ const button = tv({
   defaultVariants: { variant: 'primary' },
 });
 
+/** On hover or focus the label slides aside and the icon glides in, the way it points. */
+const reveal = tv({
+  slots: {
+    label:
+      'transition-transform duration-300 ease-out-soft group-hover:-translate-x-2.5 group-focus-visible:-translate-x-2.5 motion-reduce:transition-none',
+    glyph:
+      'absolute right-[11px] opacity-0 transition duration-300 ease-out-soft group-hover:translate-0 group-hover:opacity-100 group-focus-visible:translate-0 group-focus-visible:opacity-100 motion-reduce:transition-none',
+  },
+  variants: {
+    icon: {
+      'arrow-up-right': { glyph: '-translate-x-1.5 translate-y-1.5' },
+      'arrow-down': { glyph: '-translate-y-1.5' },
+      'arrow-left': {
+        label: 'group-hover:translate-x-2.5 group-focus-visible:translate-x-2.5',
+        glyph: 'right-auto left-[11px] translate-x-1.5',
+      },
+      download: { glyph: '-translate-y-1.5' },
+      mail: { glyph: 'translate-y-1.5' },
+    },
+  },
+});
+
 interface Props extends VariantProps<typeof button> {
   href: string;
-  /** Iconify name, e.g. `lucide:mail`. */
-  icon?: string;
+  /** Lucide icon revealed on hover. Links to other websites get `arrow-up-right` by default. */
+  icon?: VariantProps<typeof reveal>['icon'];
   class?: string;
 }
 
-const { href, icon, variant, class: className } = Astro.props;
+const { href, variant, class: className } = Astro.props;
+const icon = Astro.props.icon ?? (href.startsWith('http') ? 'arrow-up-right' : undefined);
+const { label, glyph } = reveal({ icon });
 ---
 
 <Link href={href} class={button({ variant, class: className })}>
-  {icon && <Icon name={icon} size={18} aria-hidden="true" />}
-  <slot />
+  {icon ? (
+    <>
+      <span class={label()}>
+        <slot />
+      </span>
+      <Icon name={`lucide:${icon}`} size={16} class={glyph()} aria-hidden="true" />
+    </>
+  ) : (
+    <slot />
+  )}
 </Link>

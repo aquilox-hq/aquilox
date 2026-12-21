@@ -115,6 +115,16 @@ test('external links open in a new tab, internal ones do not', async ({ page }) 
   }
 });
 
+test('buttons reveal their icon on hover', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'touch screens have no hover');
+  await page.goto('/');
+  const button = page.locator('#about').getByRole('link', { name: 'Email me' });
+  const icon = button.locator('svg');
+  await expect(icon).toHaveCSS('opacity', '0');
+  await button.hover();
+  await expect(icon).toHaveCSS('opacity', '1');
+});
+
 test('about links to the portfolio, each social and email', async ({ page }) => {
   await page.goto('');
   const about = page.locator('#about');

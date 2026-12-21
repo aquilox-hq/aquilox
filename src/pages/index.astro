@@ -63,8 +63,10 @@ const org = {
         </h1>
         <p class="mt-5 max-w-[460px] text-lg text-body">{brand.intro}</p>
         <div class="mt-[30px] flex flex-wrap gap-2.5">
-          <Button href={orbs[0]?.href ?? '#about'}>Explore the apps</Button>
-          <Button href="#about" variant="outline">
+          <Button href={orbs[0]?.href ?? '#about'} icon="arrow-down">
+            Explore the apps
+          </Button>
+          <Button href="#about" variant="outline" icon="arrow-down">
             Get in touch
           </Button>
         </div>
@@ -120,7 +122,7 @@ const org = {
       <div class="min-w-0 flex-[1_1_400px] max-xs:basis-full">
         <SectionHeading lines={brand.aboutHeading} />
         <p class="mt-5 max-w-[420px] text-[17px] text-body">{brand.about}</p>
-        <Button href={`mailto:${profile.email}`} class="mt-[26px]">
+        <Button href={`mailto:${profile.email}`} icon="mail" class="mt-[26px]">
           Email me
         </Button>
       </div>
