@@ -4,7 +4,7 @@ interface Props {
   size?: number;
   class?: string;
 }
-const { size = 24, class: className } = Astro.props;
+const { size = 30, class: className } = Astro.props;
 ---
 
 <svg
@@ -15,13 +15,8 @@ const { size = 24, class: className } = Astro.props;
   fill="none"
   class={className}
 >
-  <path
-    d="M4 18 L12 11 L20 5"
-    class="stroke-line-strong"
-    stroke-width="2"
-    stroke-linecap="round"
-  ></path>
-  <circle cx="4" cy="18" r="2.2" class="fill-strong"></circle>
-  <circle cx="20" cy="5" r="2.2" class="fill-strong"></circle>
-  <circle cx="12" cy="11" r="3.6" class="fill-accent"></circle>
+  <path d="M4 18 L12 11 L20 5" class="stroke-soft" stroke-width="1.6" stroke-linecap="round"></path>
+  <circle cx="4" cy="18" r="2.3" class="fill-strong"></circle>
+  <circle cx="20" cy="5" r="2.3" class="fill-strong"></circle>
+  <circle cx="12" cy="11" r="3.8" class="fill-accent"></circle>
 </svg>

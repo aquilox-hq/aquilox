@@ -21,10 +21,8 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
-    "@fontsource-variable/figtree": "^5.3.0",
-    "@fontsource-variable/source-serif-4": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@iconify-json/lucide": "^1.2.157",
-    "@iconify-json/simple-icons": "^1.2.103",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
     "astro-icon": "^1.2.0",

@@ -12,23 +12,6 @@ const tokens = (text) =>
 const dark = tokens(block('@theme {'));
 const light = { ...dark, ...tokens(block(":root[data-theme='light']")) };
 
-// Showcase sections swap the hue tokens per app, so each set is checked on its own.
-const hues = {
-  blue: { dark, light },
-  green: {
-    dark: { ...dark, ...tokens(block("[data-hue='green']")) },
-    light: { ...light, ...tokens(block(":root[data-theme='light'] [data-hue='green']")) },
-  },
-  gold: {
-    dark: { ...dark, ...tokens(block("[data-hue='gold']")) },
-    light: { ...light, ...tokens(block(":root[data-theme='light'] [data-hue='gold']")) },
-  },
-  copper: {
-    dark: { ...dark, ...tokens(block("[data-hue='copper']")) },
-    light: { ...light, ...tokens(block(":root[data-theme='light'] [data-hue='copper']")) },
-  },
-};
-
 const lum = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
   const f = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -42,20 +25,19 @@ const ratio = (a, b) => {
 // [text token, background token, minimum ratio, what it's used for]
 const pairs = [
   ['strong', 'page', 4.5, 'headings, primary text'],
-  ['strong', 'surface', 4.5, 'text on cards'],
-  ['soft', 'page', 4.5, 'company line, tags'],
-  ['soft', 'surface', 4.5, 'skill tags'],
+  ['strong', 'tile', 4.5, 'text on tiles, hovered nav'],
+  ['strong', 'surface', 4.5, 'outline button'],
   ['body', 'page', 4.5, 'body copy'],
-  ['body', 'surface', 4.5, 'card text'],
-  ['muted', 'page', 4.5, 'dates, metadata'],
-  ['muted', 'surface', 4.5, 'card sources'],
-  ['accent-ink', 'page', 4.5, 'accent text (eyebrow, links)'],
-  ['accent-ink', 'surface', 4.5, 'stat numbers on cards'],
-  ['on-accent', 'accent', 4.5, 'text on the primary button'],
+  ['body', 'tile', 4.5, 'chart labels'],
+  ['muted', 'page', 4.5, 'captions, metadata'],
+  ['muted', 'tile', 4.5, 'stat labels'],
+  ['soft', 'page', 3, 'second heading line (24px and up)'],
+  ['on-pill', 'pill', 4.5, 'primary button'],
+  ['on-band', 'band', 4.5, 'press heading and links'],
+  ['band-muted', 'band', 4.5, 'press captions'],
 ];
-// Reported but not enforced: decorative borders. Every outlined button is identified by its
-// icon/text (checked above), so WCAG 1.4.11 does not require the border itself to reach 3:1.
-const info = [['line-strong', 'page', 'outline button border (decorative)']];
+// Reported but not enforced: decorative lines. Every value they accompany is also written out.
+const info = [['line-strong', 'page', 'chart track, underlines (decorative)']];
 
 let failed = 0;
 for (const [name, theme] of [
@@ -75,27 +57,6 @@ for (const [name, theme] of [
     console.log(
       `  · ${`${fg} on ${bg}`.padEnd(26)} ${ratio(theme[fg], theme[bg]).toFixed(2).padStart(5)}:1  (info)   ${use}`,
     );
-  }
-}
-const huePairs = [
-  ['hue-ink', 'hue-wash', 4.5, 'platform label, bullets'],
-  ['hue-ink', 'hue-soft', 4.5, 'price badge'],
-  ['strong', 'hue-wash', 4.5, 'headings'],
-  ['body', 'hue-wash', 4.5, 'section copy'],
-  ['muted', 'hue-wash', 4.5, 'section metadata'],
-  ['on-hue', 'hue', 4.5, 'text on the hue button'],
-];
-for (const [hue, themes] of Object.entries(hues)) {
-  for (const [name, theme] of Object.entries(themes)) {
-    console.log(`\n${hue} section, ${name} theme`);
-    for (const [fg, bg, min, use] of huePairs) {
-      const r = ratio(theme[fg], theme[bg]);
-      const ok = r >= min;
-      if (!ok) failed++;
-      console.log(
-        `  ${ok ? '✓' : '✗'} ${`${fg} on ${bg}`.padEnd(26)} ${r.toFixed(2).padStart(5)}:1  (min ${min})  ${use}`,
-      );
-    }
   }
 }
 if (failed) {

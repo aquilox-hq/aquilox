@@ -1,82 +1,68 @@
-/* Forked from amit9838/portfolio. Hallmark · checked: 2026-11-21 · genre: editorial (inferred) · palette: cool navy and blue
- * floor: 1 FAIL kept by owner (63, timeline meta row) · fixed: 7b, 19 (date ranges read "to"), 26b, 27, 34, 38iii, 63 elsewhere, 67, 74, F16
- * built: the project · redesign: polish · v2.0.0 */
-/* Hallmark · waive 26b · not a form control, no aria-disabled anywhere · every portfolio button is a link, so none of them can be disabled */
-/* Hallmark · dismissed 41 · accent and accent-ink are never set on each other; accent-ink is text on page and surface only */
 @import 'tailwindcss';
-@import '@fontsource-variable/figtree';
-@import '@fontsource-variable/source-serif-4';
-@import '@fontsource-variable/source-serif-4/wght-italic.css';
+@import '@fontsource-variable/plus-jakarta-sans';
 
 /*
  * Design tokens — the ONLY place colours are defined (enforced by `npm run lint:tokens`).
  * Tailwind's default palette is removed so components can only use these.
- * Cool navy (dark) and off-white (light), one blue signal; all text values checked (text ≥ 4.5:1 on page).
+ * White studio (light) and near-black (dark) neutrals; the colour comes from each app's grain
+ * texture. Contrast is checked by `npm run lint:contrast`.
  */
 @theme {
   --color-*: initial;
-  /*
-   * Figtree for UI/body, Source Serif 4 for headings. The system monospace font is for the
-   * header only: the logo (the terminal prompt) and the nav tabs. The mono stack lists each platform's
-   * modern system monospace (the bare keyword gives Courier); elsewhere generic keywords are the only fallback.
-   */
   --font-*: initial;
-  --font-sans: 'Figtree Variable', sans-serif;
-  --font-serif: 'Source Serif 4 Variable', serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-sans: 'Plus Jakarta Sans Variable', sans-serif;
   --default-font-family: var(--font-sans);
   --default-mono-font-family: var(--font-sans);
 
-  --color-page: #0b111b; /* page + footer background */
-  --color-surface: #101927; /* cards */
-  --color-line: #1a2638; /* rules, card borders */
-  --color-line-strong: #2a3a50; /* outline buttons */
-  --color-strong: #cbd4e1; /* headings, primary text (dimmed, not pure white) */
-  --color-soft: #bfcad8; /* secondary headings, tags */
-  --color-body: #b4c0cf; /* body copy, nav, footer */
-  --color-muted: #8b99ad; /* metadata */
-  --color-faint: #5b6a80; /* decorative separators only */
-  --color-accent: #2f6fbf; /* decoration: logo, primary button, focus ring */
-  --color-accent-ink: #8ab8f0; /* accent used AS text */
-  --color-on-accent: #ffffff; /* text on accent background */
-  --color-halo: #16304f; /* 404 sun ring */
-  --color-heart: #ef4444;
-  /* Brand colours of the outlets in "Featured by": icon and underline only, never text. */
-  --color-outlet-red: #ff0000;
-  --color-outlet-orange: #f59e0b;
-  --color-outlet-teal: #1d8fb5;
+  --color-page: #0b0e13; /* page background */
+  --color-tile: #14181f; /* quiet tiles, hover fills */
+  --color-surface: #171c24; /* outline buttons, cards */
+  --color-line: #232932; /* hairlines: frame, section rules, rows */
+  --color-line-strong: #333b47; /* chart tracks, link underlines */
+  --color-strong: #f2f4f7; /* headings, primary text */
+  --color-body: #b0b8c4; /* body copy */
+  --color-muted: #98a1ae; /* captions, metadata */
+  --color-soft: #808a97; /* second line of headings: large text only */
+  --color-faint: #5b6470; /* decorative only */
+  --color-pill: #f2f4f7; /* primary button */
+  --color-on-pill: #0d1117; /* text on the primary button */
+  --color-accent: #2f86d6; /* logo dot, focus ring */
+  --color-halo: #16304f; /* 404 star ring */
+  --color-timing: #c75a22; /* timing chart bars */
+  /* Always dark or light, whatever the theme. */
+  --color-band: #0d1117; /* press band background */
+  --color-on-band: #f2f4f7;
+  --color-band-muted: #a9b1bd;
+  --color-white: #ffffff; /* icon discs on the hero orbs */
 
-  /*
-   * Per-app colour sets. The default is blue (Mousam, and the page itself); a [data-hue]
-   * section swaps in its own set. All five tokens are checked per set by lint:contrast.
-   */
-  --color-hue: #2f6fbf; /* button and panel fill */
-  --color-hue-ink: #8ab8f0; /* hue used AS text */
-  --color-hue-wash: #0e1624; /* section background */
-  --color-hue-soft: #16304f; /* badge background */
-  --color-on-hue: #ffffff; /* text on a hue fill */
+  --shadow-pill: 0 0 0 1px var(--color-line), 0 1px 2px rgb(13 17 23 / 0.06);
+  --shadow-shot: 0 24px 50px rgb(10 12 16 / 0.5);
+  --drop-shadow-shot: 0 20px 32px rgb(10 14 24 / 0.45);
 
-  /* Paragraph line height: 1.5 everywhere (overrides Tailwind's per-size defaults). */
-  --default-line-height: 1.5;
-  --text-xs--line-height: 1.5;
-  --text-sm--line-height: 1.5;
-  --text-base--line-height: 1.5;
-  --text-lg--line-height: 1.5;
-  --text-xl--line-height: 1.5;
-  --text-2xl--line-height: 1.5;
+  /* Paragraph line height: 1.55 everywhere (here for Tailwind's sizes, on html for the rest). */
+  --text-xs--line-height: 1.55;
+  --text-sm--line-height: 1.55;
+  --text-base--line-height: 1.55;
+  --text-lg--line-height: 1.55;
+  --text-xl--line-height: 1.55;
+  --text-2xl--line-height: 1.55;
 
-  --container-column: 800px;
+  /* xs: 481px, orbs and feature lists. md: 861px, everything goes from one column to two. */
+  --breakpoint-xs: 30.0625rem;
+  --breakpoint-md: 53.8125rem;
+  --container-frame: 1180px;
+  --radius-panel: 20px;
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Terminal cursor after the logo: a hard on/off blink, opacity only. */
-  --animate-blink: blink 1.1s steps(1, end) infinite;
-  @keyframes blink {
-    50% {
-      opacity: 0;
+  /* The grain inside a hero orb: a slow turn. */
+  --animate-turn: turn 80s linear infinite;
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
     }
   }
-  --radius-card: 12px;
 
-  /* Altair's halo in the hero constellation: a slow opacity pulse. */
+  /* Altair's halo in the 404 constellation: a slow opacity pulse. */
   --animate-pulse-soft: pulse-soft 3.2s ease-in-out infinite;
   @keyframes pulse-soft {
     50% {
@@ -84,7 +70,7 @@
     }
   }
 
-  /* Faint stars in the hero constellation: a slow opacity twinkle. */
+  /* Faint stars in the 404 constellation: a slow opacity twinkle. */
   --animate-twinkle: twinkle 4s ease-in-out infinite;
   @keyframes twinkle {
     50% {
@@ -92,7 +78,8 @@
     }
   }
 
-  /* A shooting star crossing the hero every so often: transform and opacity only. */
+  /* A shooting star crossing the hero and the 404 sky every so often: transform and
+     opacity only. --shoot-x and --shoot-y set how far it travels. */
   --animate-shoot: shoot 12s ease-out infinite;
   @keyframes shoot {
     0%,
@@ -105,103 +92,25 @@
     }
     9% {
       opacity: 0;
-      transform: translate(-90px, 60px);
+      transform: translate(var(--shoot-x, -90px), var(--shoot-y, 60px));
     }
   }
 }
 
 :root[data-theme='light'] {
-  --color-outlet-red: #dc2626;
-  --color-outlet-orange: #d97706;
-  --color-outlet-teal: #0e7490;
-  --color-page: #f7f9fc;
+  --color-page: #fcfcfd;
+  --color-tile: #f2f3f5;
   --color-surface: #ffffff;
-  --color-line: #dbe3ee;
-  --color-line-strong: #c9d3e0;
-  --color-strong: #222c3b;
-  --color-soft: #2d3747;
-  --color-body: #3f4a5c;
-  --color-muted: #5b6779;
-  --color-faint: #9aa6b8;
-  --color-accent: #1f5492;
-  --color-accent-ink: #1f5492;
-  --color-halo: #e3ecf8;
-  --color-hue: #1f5492;
-  --color-hue-ink: #1f5492;
-  --color-hue-wash: #e8f0fb;
-  --color-hue-soft: #e3ecf8;
-}
-
-[data-hue='green'] {
-  --color-hue: #2a7f4f;
-  --color-hue-ink: #86d9a8;
-  --color-hue-wash: #0d1f18;
-  --color-hue-soft: #16352a;
-}
-:root[data-theme='light'] [data-hue='green'] {
-  --color-hue: #1d7a4c;
-  --color-hue-ink: #17663f;
-  --color-hue-wash: #eaf6ee;
-  --color-hue-soft: #d6eedd;
-}
-
-[data-hue='gold'] {
-  --color-hue: #e0b24a;
-  --color-hue-ink: #e0b24a;
-  --color-hue-wash: #1f1a0e;
-  --color-hue-soft: #3a2f12;
-  --color-on-hue: #111113;
-}
-:root[data-theme='light'] [data-hue='gold'] {
-  --color-hue: #7a5c12;
-  --color-hue-ink: #7a5c12;
-  --color-hue-wash: #f8f2e6;
-  --color-hue-soft: #ece0c4;
-  --color-on-hue: #ffffff;
-}
-
-[data-hue='copper'] {
-  --color-hue: #e07a3e;
-  --color-hue-ink: #f2a06e;
-  --color-hue-wash: #21150e;
-  --color-hue-soft: #3d2414;
-  --color-on-hue: #111113;
-}
-:root[data-theme='light'] [data-hue='copper'] {
-  --color-hue: #a4461a;
-  --color-hue-ink: #9a4115;
-  --color-hue-wash: #f8eee6;
-  --color-hue-soft: #f0dccc;
-  --color-on-hue: #ffffff;
-}
-
-/*
- * Logo typing, once per session (BaseLayout's Header sets html[data-typing]).
- * The logo is monospace, so each character is 1ch: the text is unclipped and the cursor
- * stepped one character at a time. Only clip-path and transform animate.
- */
-@keyframes type {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes cursor-type {
-  from {
-    transform: translateX(calc(var(--chars) * -1ch));
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-typing] [data-prompt] {
-    animation: type 0.6s steps(var(--chars), end) 0.35s both;
-  }
-  [data-typing] [data-prompt] + [data-cursor] {
-    animation:
-      cursor-type 0.6s steps(var(--chars), end) 0.35s both,
-      blink 1.1s steps(1, end) 0.95s infinite;
-  }
+  --color-line: #e6e8ec;
+  --color-line-strong: #d5d9df;
+  --color-strong: #0d1117;
+  --color-body: #4b5360;
+  --color-muted: #646c78;
+  --color-soft: #7d8590;
+  --color-faint: #a3abb6;
+  --color-pill: #0d1117;
+  --color-on-pill: #ffffff;
+  --color-halo: #dcebf9;
 }
 
 /*
@@ -245,6 +154,7 @@
 
 @layer base {
   html {
+    line-height: 1.55;
     color-scheme: dark;
     background-color: var(--color-page);
     scrollbar-color: var(--color-line-strong) var(--color-page);
@@ -259,22 +169,28 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
   ::selection {
     background-color: var(--color-accent);
-    color: var(--color-on-accent);
+    color: var(--color-white);
   }
-  /* In-page nav (#apps, #about, #contact): glide, and leave room above the heading. */
+  /* In-page nav (#mousam, #about): glide. Sections bring their own space above the heading. */
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
     }
   }
-  [id] {
-    scroll-margin-top: 24px;
-  }
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 }

@@ -1,43 +1,26 @@
 ---
 import { tv, type VariantProps } from 'tailwind-variants';
 
+/** A two-line section heading, the second line softer. */
 const heading = tv({
-  slots: {
-    title: 'm-0 font-serif font-semibold',
-    lead: 'm-0 mt-3 text-lg text-body',
-  },
+  base: 'tracking-[-0.035em]',
+  // Line height goes after the size: tailwind-merge drops one that comes before it.
   variants: {
     size: {
-      /** Home sections. */
-      sm: { title: 'text-[28px] sm:text-[22px]' },
-      /** Projects sub-sections. */
-      md: { title: 'text-[26px]' },
-      /** Resume sections. */
-      lg: { title: 'text-[30px]' },
+      md: 'text-[clamp(1.75rem,3vw,2.3125rem)] leading-[1.12]',
+      lg: 'text-[clamp(1.875rem,3.4vw,2.625rem)] leading-[1.12]',
     },
   },
   defaultVariants: { size: 'lg' },
 });
 
 interface Props extends VariantProps<typeof heading> {
-  title: string;
-  /** Plain-text lead. For a lead with links, use the default slot. */
-  lead?: string;
-  /** Spacing above, e.g. `mt-16`. */
-  class?: string;
+  lines: [string, string];
 }
-
-const { title, lead, size, class: className } = Astro.props;
-const s = heading({ size });
-const hasLead = Boolean(lead) || Astro.slots.has('default');
+const { lines, size } = Astro.props;
 ---
 
-<div class={className}>
-  <h2 class={s.title()}>{title}</h2>
-  {hasLead && (
-    <p class={s.lead()}>
-      {lead}
-      <slot />
-    </p>
-  )}
-</div>
+<h2 class={heading({ size })}>
+  {lines[0]} <br />
+  <span class="text-soft">{lines[1]}</span>
+</h2>
