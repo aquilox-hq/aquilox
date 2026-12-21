@@ -1,0 +1,98 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Link from './Link.astro';
+
+/**
+ * The hero picture: the Aquilox mark drawn large, each star an app that links to its section.
+ * Apps take the places below in order, so the first (the featured app) is the big one.
+ */
+interface Props {
+  apps: {
+    name: string;
+    platform?: string;
+    href: string;
+    icon: ImageMetadata;
+    texture: ImageMetadata;
+  }[];
+}
+const { apps } = Astro.props;
+
+// Full class names so Tailwind can see them.
+const places = [
+  { orb: 'top-[46.8%] left-[48.2%] w-[44%] xs:w-1/2', disc: 'w-[32%]' },
+  { orb: 'top-[72.9%] left-[81.8%] w-[22%]', disc: 'w-[42%]' },
+  {
+    orb: 'top-[16.4%] left-[84%] w-[26%] xs:left-[82.5%]',
+    disc: 'w-[42%]',
+    // Close to the edge on phones, so its label is pinned to the right there.
+    label: 'max-xs:right-[-14px] max-xs:left-auto max-xs:translate-x-0',
+  },
+  { orb: 'top-[76.8%] left-[15.7%] w-[24%]', disc: 'w-[42%]' },
+];
+---
+
+<div class="relative mx-auto aspect-square w-full max-w-[560px]">
+  <!-- A shooting star now and then. The tail's tilt (18deg) follows its 3:1 path. -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute top-[2%] left-[56%] opacity-0 [--shoot-x:-150px] [--shoot-y:50px] motion-safe:animate-shoot motion-safe:[animation-delay:1.5s] md:[--shoot-x:-360px] md:[--shoot-y:120px]"
+  >
+    <span class="block h-[1.5px] w-16 origin-left -rotate-[18deg] rounded-full bg-linear-to-r from-strong to-transparent md:w-28"></span>
+  </div>
+  <svg
+    viewBox="0 0 560 560"
+    fill="none"
+    aria-hidden="true"
+    class="absolute inset-0 size-full stroke-soft"
+    stroke-width="1.5"
+  >
+    <path d="M88 430 L270 262 L462 92"></path>
+    <path d="M270 262 L458 408" stroke-dasharray="2 7" stroke-linecap="round"></path>
+  </svg>
+  {places.map((place, i) => {
+    const app = apps[i];
+    return (
+      app && (
+        <Link
+          href={app.href}
+          class:list={['group absolute -translate-x-1/2 -translate-y-1/2', place.orb]}
+        >
+          <span class="relative block aspect-square overflow-hidden rounded-full transition-transform duration-300 ease-out-soft group-hover:scale-[1.03] motion-reduce:transition-none">
+            <Image
+              src={app.texture}
+              alt=""
+              widths={[320, 640]}
+              sizes={i === 0 ? '(min-width: 600px) 400px, 60vw' : '220px'}
+              loading="eager"
+              class="absolute -top-[20%] -left-[20%] size-[140%] max-w-none object-cover motion-safe:animate-turn"
+            />
+            <span class="absolute inset-0 rounded-full inset-ring inset-ring-white/20" />
+            <span
+              class:list={[
+                'absolute top-1/2 left-1/2 grid aspect-square -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white',
+                place.disc,
+              ]}
+            >
+              <Image
+                src={app.icon}
+                alt=""
+                width={128}
+                loading="eager"
+                class="h-auto w-[62%] rounded-[22%]"
+              />
+            </span>
+          </span>
+          <span
+            class:list={[
+              'absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 text-sm whitespace-nowrap text-muted',
+              place.label,
+            ]}
+          >
+            <span class="font-medium text-strong">{app.name}</span> {app.platform}
+          </span>
+        </Link>
+      )
+    );
+  })}
+</div>

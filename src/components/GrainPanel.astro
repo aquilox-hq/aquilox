@@ -1,0 +1,64 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { tv, type VariantProps } from 'tailwind-variants';
+
+/** A rounded panel filled with an app's grain texture, with its screenshot on top. */
+const panel = tv({
+  slots: {
+    box: 'relative overflow-hidden rounded-panel',
+    shot: '',
+  },
+  variants: {
+    layout: {
+      /** The whole screenshot, with the texture around it. */
+      fit: { box: 'md:min-h-[480px]', shot: 'relative h-auto w-full p-[5.5%] drop-shadow-shot' },
+      /** The screenshot runs off the right and bottom edges. */
+      bleed: {
+        box: 'min-h-[340px] md:min-h-[480px]',
+        shot: 'absolute top-[11%] left-[6%] h-[89%] w-[94%] rounded-tl-[14px] object-cover object-left-top shadow-shot',
+      },
+      /** As `bleed`, for a half-width card. */
+      card: {
+        box: 'min-h-[400px]',
+        shot: 'absolute top-[13%] left-[9%] h-[87%] w-[91%] rounded-tl-[14px] object-cover object-left-top shadow-shot',
+      },
+      /** A tall phone screenshot, centred and cut off at the bottom. */
+      phone: {
+        box: 'min-h-[400px]',
+        shot: 'absolute top-[9%] left-1/2 h-auto w-[280px] max-w-[74%] -translate-x-1/2 drop-shadow-shot',
+      },
+    },
+  },
+});
+
+interface Props extends VariantProps<typeof panel> {
+  texture: ImageMetadata;
+  screenshot: { image: ImageMetadata; alt: string };
+}
+const { texture, screenshot, layout } = Astro.props;
+const s = panel({ layout });
+const sizes =
+  layout === 'phone'
+    ? '280px'
+    : layout === 'card'
+      ? '(min-width: 861px) 540px, 95vw'
+      : '(min-width: 861px) 770px, 95vw';
+---
+
+<div class={s.box()}>
+  <Image
+    src={texture}
+    alt=""
+    widths={[640, 1280]}
+    sizes="(min-width: 861px) 770px, 95vw"
+    class="absolute inset-0 size-full object-cover"
+  />
+  <Image
+    src={screenshot.image}
+    alt={screenshot.alt}
+    widths={layout === 'phone' ? [280, 560, 840] : [640, 960, 1600]}
+    sizes={sizes}
+    class={s.shot()}
+  />
+</div>

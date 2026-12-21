@@ -1,0 +1,20 @@
+---
+import { Icon } from 'astro-icon/components';
+
+/** A quiet, thin outline icon beside text that already says the same thing. Decorative. */
+interface Props {
+  /** Iconify name, e.g. `lucide:wind`. */
+  name: string;
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+---
+
+<!-- Inlined, because the thinner stroke can't reach inside a shared sprite. -->
+<Icon
+  is:inline
+  name={name}
+  size={22}
+  class:list={['shrink-0 text-soft [&_*]:stroke-[1.5]', className]}
+  aria-hidden="true"
+/>

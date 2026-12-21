@@ -1,59 +1,34 @@
 ---
-import { Icon } from 'astro-icon/components';
 import { nav } from '../lib/site';
-import Cursor from './Cursor.astro';
+import Button from './Button.astro';
+import Container from './Container.astro';
 import Link from './Link.astro';
 import LogoMark from './LogoMark.astro';
-import SocialLinks from './SocialLinks.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   brand: string;
-  socials: { name: string; url: string; icon: string; inHeader: boolean }[];
+  github: string;
 }
-const { brand, socials } = Astro.props;
-const word = brand.toLowerCase();
-const headerSocials = socials.filter((s) => s.inHeader);
+const { brand, github } = Astro.props;
 ---
 
-<!--
-  Desktop (md+): logo · section links · icons in one row.
-  Phones/tablets: logo + a menu button that opens a drawer with the links, socials and theme toggle.
--->
-<script is:inline>
-  // Type the logo once per browser session. Runs before the header paints; without JS the logo just shows.
-  try {
-    if (!sessionStorage.getItem('typed')) {
-      document.documentElement.dataset.typing = '';
-      sessionStorage.setItem('typed', '1');
-    }
-  } catch {}
-</script>
-
-<header class="relative z-10 mx-auto box-border flex w-full max-w-[1200px] items-center justify-between gap-8 border-b border-line px-5 py-4 sm:px-10 md:border-b-0 md:py-6">
-  <Link
-    href="/"
-    variant="bare"
-    aria-label={`${brand}, home`}
-    class="flex items-center gap-2.5 font-mono text-[22px] font-bold text-strong md:text-[26px]"
-    style={`--chars: ${word.length}`}
-  >
-    <LogoMark size={26} class="shrink-0 md:size-[30px]" />
-    <span class="flex items-center">
-      <span data-prompt class="inline-block whitespace-nowrap">
-        {word}
-      </span>
-      <Cursor />
-    </span>
-  </Link>
-
-  <div class="hidden items-center gap-8 md:flex">
-    <nav aria-label="Main" class="flex items-center gap-x-8">
+<!-- Phones drop the section links: the hero orbs and the footer lead to the same places. -->
+<header>
+  <Container class="flex items-center justify-between gap-3 px-5 py-4 md:px-8">
+    <Link
+      href="/"
+      aria-label={`${brand}, home`}
+      class="flex min-h-11 items-center gap-[9px] text-[19px] font-semibold tracking-[-0.02em]"
+    >
+      <LogoMark />
+      {brand}
+    </Link>
+    <nav aria-label="Main" class="hidden gap-0.5 md:flex">
       {nav.map((item) => (
         <Link
           href={item.href}
-          variant="bare"
-          class="flex min-h-11 items-center font-mono text-[15px] font-semibold text-strong"
+          class="inline-flex min-h-11 items-center rounded-full px-3.5 text-[15px] hover:bg-tile"
         >
           {item.label}
         </Link>
@@ -61,78 +36,9 @@ const headerSocials = socials.filter((s) => s.inHeader);
     </nav>
     <div class="flex items-center gap-2">
       <ThemeToggle />
+      <Button href={github} variant="outline">
+        GitHub
+      </Button>
     </div>
-  </div>
-
-  <button
-    type="button"
-    data-drawer-open
-    aria-label="Open menu"
-    aria-haspopup="dialog"
-    aria-controls="site-drawer"
-    class="-mr-3 flex size-11 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-strong transition-colors hover:text-accent-ink md:hidden"
-  >
-    <Icon name="lucide:menu" size={22} aria-hidden="true" />
-  </button>
+  </Container>
 </header>
-
-<dialog
-  id="site-drawer"
-  aria-label="Menu"
-  class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(320px,85vw)] max-w-none translate-x-full border-0 border-l border-line bg-page p-0 text-strong transition-[translate,display,overlay] transition-discrete duration-200 ease-out open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none backdrop:bg-page/70 backdrop:opacity-0 backdrop:backdrop-blur-sm backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 open:backdrop:opacity-100 starting:open:backdrop:opacity-0 motion-reduce:backdrop:transition-none md:hidden"
->
-  <div class="flex h-full flex-col px-6 py-4">
-    <div class="flex items-center justify-between">
-      <span class="text-sm font-semibold text-muted">Menu</span>
-      <form method="dialog">
-        <button
-          type="submit"
-          aria-label="Close menu"
-          class="-mr-3 flex size-11 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-strong transition-colors hover:text-accent-ink"
-        >
-          <Icon name="lucide:x" size={24} aria-hidden="true" />
-        </button>
-      </form>
-    </div>
-
-    <nav aria-label="Main" class="mt-6 flex flex-col border-b border-line pb-6">
-      {nav.map((item) => (
-        <Link
-          href={item.href}
-          variant="bare"
-          class="flex min-h-12 items-center font-mono text-[17px] font-semibold text-strong"
-        >
-          {item.label}
-        </Link>
-      ))}
-    </nav>
-
-    <div class="mt-6">
-      <SocialLinks socials={headerSocials} layout="labelled" />
-    </div>
-
-    <div class="mt-auto flex items-center justify-between border-t border-line pt-4">
-      <span class="text-base text-body">Theme</span>
-      <ThemeToggle />
-    </div>
-  </div>
-</dialog>
-
-<script>
-  const drawer = document.getElementById('site-drawer') as HTMLDialogElement | null;
-  const opener = document.querySelector<HTMLButtonElement>('[data-drawer-open]');
-  if (drawer && opener) {
-    opener.addEventListener('click', () => drawer.showModal());
-    drawer.addEventListener('click', (e) => {
-      // Close on backdrop click (outside the panel).
-      if (e.target === drawer) return drawer.close();
-      // A section link: close the drawer and let the browser scroll to the section.
-      const link = (e.target as Element).closest('a');
-      if (link && link.target !== '_blank') drawer.close();
-    });
-    // Close if the viewport grows to desktop while open.
-    matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
-      if (e.matches && drawer.open) drawer.close();
-    });
-  }
-</script>

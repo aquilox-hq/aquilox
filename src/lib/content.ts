@@ -24,16 +24,3 @@ export async function getProjects() {
     compact: all.filter((p) => p.tier === 'compact'),
   };
 }
-
-/** Headline numbers, all live from projects.yaml (refreshed from GitHub and Flathub at build time). */
-export async function getReach() {
-  const { flagship, showcase, compact } = await getProjects();
-  const all = [...flagship, ...showcase, ...compact];
-  const sum = (key: 'downloads' | 'stars') => all.reduce((n, p) => n + (p[key] ?? 0), 0);
-  return {
-    downloads: sum('downloads'),
-    stars: sum('stars'),
-    distros: Math.max(0, ...all.map((p) => p.distros ?? 0)),
-    apps: all.length,
-  };
-}

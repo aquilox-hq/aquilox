@@ -1,15 +1,41 @@
 ---
+import Button from './Button.astro';
+import Container from './Container.astro';
+import Link from './Link.astro';
+import SectionHeading from './SectionHeading.astro';
+
 interface Props {
   brand: string;
+  github: string;
+  heading: [string, string];
+  /** Apps with a section on the landing page. */
+  apps: { name: string; url: string }[];
 }
-const { brand } = Astro.props;
+const { brand, github, heading, apps } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-line">
-  <div class="mx-auto box-border flex w-full max-w-[1200px] px-5 py-6 text-sm text-muted sm:px-10">
-    <p class="m-0">
-      © {year} {brand}
-    </p>
-  </div>
+<footer>
+  <Container class="px-5 pt-16 pb-9 md:px-8">
+    <div class="flex flex-wrap items-center justify-between gap-x-12 gap-y-7">
+      <div>
+        <SectionHeading size="md" lines={heading} />
+      </div>
+      <Button href={github} class="min-h-[50px] px-[26px] text-[17px]">
+        {brand} on GitHub
+      </Button>
+    </div>
+    <div class="mt-16 flex flex-wrap items-center justify-between gap-x-12 gap-y-3 text-[15px] text-muted">
+      <p>
+        © {year} {brand}
+      </p>
+      <nav aria-label="Apps" class="flex flex-wrap gap-x-6">
+        {apps.map((a) => (
+          <Link href={a.url} class="inline-flex min-h-11 items-center hover:text-strong">
+            {a.name}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  </Container>
 </footer>

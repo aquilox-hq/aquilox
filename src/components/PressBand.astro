@@ -1,0 +1,60 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Link from './Link.astro';
+
+/** The dark band with what others say about an app. The same in both themes. */
+type Project = CollectionEntry<'projects'>['data'];
+interface Props {
+  app: string;
+  quote: NonNullable<Project['quote']>;
+  featuredBy?: Project['featuredBy'];
+  evidence?: Project['evidence'];
+}
+const { app, quote, featuredBy = [], evidence } = Astro.props;
+const link =
+  'text-on-band underline decoration-on-band/40 underline-offset-4 hover:decoration-on-band';
+---
+
+<section id="reviews" class="border-b border-line bg-band text-on-band">
+  <div class="mx-auto flex max-w-frame flex-wrap items-center gap-x-[72px] gap-y-14 px-8 py-[104px] max-md:px-5">
+    <div class="min-w-0 flex-[1_1_380px] max-xs:basis-full">
+      <h2 class="text-[clamp(2rem,3.6vw,2.875rem)] leading-[1.14] tracking-[-0.035em]">
+        <span class="xs:whitespace-nowrap">“{quote.text}”</span> {quote.about}
+      </h2>
+      <p class="mt-[22px] text-[17px] text-band-muted">
+        On {app}, by{' '}
+        <Link href={quote.url} class={link}>
+          {quote.source}
+        </Link>
+      </p>
+      {featuredBy.length > 0 && (
+        <p class="mt-1.5 text-[17px] text-band-muted">
+          Also featured by{' '}
+          {featuredBy.map((f, i) => (
+            <>
+              {i > 0 && (i === featuredBy.length - 1 ? ' and ' : ', ')}
+              <Link href={f.url} class={link}>
+                {f.name}
+              </Link>
+            </>
+          ))}
+        </p>
+      )}
+    </div>
+    {evidence && (
+      <figure class="min-w-0 flex-[1_1_420px] max-xs:basis-full">
+        <div class="aspect-[16/10] overflow-hidden rounded-2xl ring ring-on-band/15">
+          <Image
+            src={evidence.image}
+            alt={evidence.alt}
+            widths={[640, 1100, 1600]}
+            sizes="(min-width: 861px) 780px, 135vw"
+            class="h-auto w-[142%] max-w-none"
+          />
+        </div>
+        <figcaption class="mt-4 text-[15px] text-band-muted">{evidence.text}</figcaption>
+      </figure>
+    )}
+  </div>
+</section>

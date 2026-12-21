@@ -2,7 +2,7 @@
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Seo from '../components/Seo.astro';
-import { getBrand, getProfile } from '../lib/content';
+import { getBrand, getProjects } from '../lib/content';
 import '../styles/global.css';
 
 interface Props {
@@ -10,13 +10,16 @@ interface Props {
   description: string;
   /** Keep the page out of search results (e.g. 404). */
   noindex?: boolean;
-  /** Full-width page: sections set their own container and background. */
-  wide?: boolean;
 }
 
-const { title, description, noindex, wide } = Astro.props;
-const { socials } = await getProfile();
-const { name: brand } = await getBrand();
+const { title, description, noindex } = Astro.props;
+const { name: brand, github, footerHeading } = await getBrand();
+const { flagship, showcase } = await getProjects();
+// Each app's website, or its first link when it has none.
+const apps = [...flagship, ...showcase].map(({ name, links }) => ({
+  name,
+  url: (links.find((l) => /website/i.test(l.label)) ?? links[0])!.url,
+}));
 ---
 
 <!doctype html>
@@ -41,16 +44,11 @@ const { name: brand } = await getBrand();
   </head>
   <body class="overflow-x-clip">
     <div class="flex min-h-screen flex-col">
-      <Header brand={brand} socials={socials} />
-      <main
-        class:list={[
-          'flex-1',
-          !wide && 'mx-auto box-border w-full max-w-column px-5 pt-8 pb-24 sm:px-6 sm:pt-14',
-        ]}
-      >
+      <Header brand={brand} github={github} />
+      <main class="flex-1">
         <slot />
       </main>
-      <Footer brand={brand} />
+      <Footer brand={brand} github={github} heading={footerHeading} apps={apps} />
     </div>
   </body>
 </html>

@@ -1,6 +1,6 @@
-/** Sections of the landing page: one source for the header nav and the drawer. */
+/** Sections of the landing page, linked from the header on every page. */
 export const nav = [
-  { label: 'Apps', href: '#apps' },
-  { label: 'Reviews', href: '#reviews' },
-  { label: 'About', href: '#about' },
+  { label: 'Apps', href: '/#apps' },
+  { label: 'Reviews', href: '/#reviews' },
+  { label: 'About', href: '/#about' },
 ] as const;
