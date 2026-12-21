@@ -16,15 +16,15 @@ for (const theme of ['dark', 'light'] as const) {
     expect(res?.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Well-crafted software for everyday life.',
+      'Well-crafted software for everyday life',
     );
     for (const name of [
       'Mousam',
+      '“More than a match” for weather apps from Apple, Microsoft and Google',
       'Wayfare',
       'BrewLens',
       'Splitly',
-      'Mousam in the press',
-      'Hi, I’m Amit.',
+      'Hi, I’m Amit I build apps I wish existed',
     ])
       await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
     const overflow = await page.evaluate(
@@ -42,7 +42,7 @@ test('unknown routes show the 404 page', async ({ page }) => {
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
 
-test('theme toggle switches and remembers the theme', async ({ page, isMobile }) => {
+test('theme toggle switches and remembers the theme', async ({ page }) => {
   await page.addInitScript(() => {
     if (!sessionStorage.getItem('seeded')) {
       localStorage.setItem('theme', 'dark');
@@ -50,69 +50,48 @@ test('theme toggle switches and remembers the theme', async ({ page, isMobile })
     }
   });
   await page.goto('');
-  if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
-  await page
-    .locator(isMobile ? '#site-drawer [data-theme-toggle]' : 'header [data-theme-toggle]')
-    .click();
+  await page.locator('header [data-theme-toggle]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('section links jump to their section', async ({ page, isMobile }) => {
-  await page.goto('');
+test('header links jump to their section, from any page', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones use the hero orbs instead');
   for (const [label, id] of [
-    ['Reviews', 'reviews'],
     ['Apps', 'apps'],
+    ['Reviews', 'reviews'],
     ['About', 'about'],
   ] as const) {
-    if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
-    const nav = page
-      .getByRole(isMobile ? 'dialog' : 'banner')
-      .getByRole('navigation', { name: 'Main' });
-    await nav.getByRole('link', { name: label }).click();
-    await expect(page).toHaveURL(new RegExp(`#${id}$`));
-    if (isMobile) await expect(page.locator('#site-drawer')).toBeHidden();
+    await page.goto(id === 'about' ? 'missing-page' : '');
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: label, exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`/#${id}$`));
     await expect(page.locator(`#${id}`)).toBeInViewport();
   }
 });
 
-test('logo types itself once per session', async ({ page }) => {
-  await page.goto('');
-  await expect(page.locator('html')).toHaveAttribute('data-typing', '');
-  await expect(page.locator('[data-prompt]')).toHaveText('aquilox');
-  await page.reload();
-  await expect(page.locator('html')).not.toHaveAttribute('data-typing');
-});
-
-test('mobile drawer opens and closes', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'the drawer only exists on small screens');
-  await page.goto('');
-  const drawer = page.locator('#site-drawer');
-  for (const close of ['Escape', 'button', 'backdrop'] as const) {
-    await page.getByRole('button', { name: 'Open menu' }).click();
-    await expect(drawer).toBeVisible();
-    if (close === 'Escape') await page.keyboard.press('Escape');
-    if (close === 'button') await page.getByRole('button', { name: 'Close menu' }).click();
-    if (close === 'backdrop') await page.mouse.click(10, 300);
-    await expect(drawer).toBeHidden();
+test('hero orbs link to each app', async ({ page }) => {
+  for (const [name, id] of [
+    ['Mousam Linux', 'mousam'],
+    ['Wayfare Desktop', 'wayfare'],
+    ['BrewLens Web', 'brewlens'],
+    ['Splitly Android', 'splitly'],
+  ] as const) {
+    await page.goto('');
+    await page.locator('#top').getByRole('link', { name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeInViewport();
   }
 });
 
-test('desktop has no menu button', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'desktop only');
+test('"Get in touch" scrolls to the contact links', async ({ page }) => {
   await page.goto('');
-  await expect(page.getByRole('button', { name: 'Open menu' })).toBeHidden();
-});
-
-test('Mousam screenshot dialog opens and closes', async ({ page }) => {
-  await page.goto('');
-  const dialog = page.locator('dialog[id^="evidence-"]');
-  await page.getByRole('button', { name: 'See screenshot' }).click();
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('img')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
+  await page.getByRole('link', { name: 'Get in touch' }).click();
+  await expect(page).toHaveURL(/#about$/);
+  await expect(page.locator('#about').getByRole('link', { name: 'Email me' })).toBeInViewport();
 });
 
 test('external links open in a new tab, internal ones do not', async ({ page }) => {
@@ -136,31 +115,27 @@ test('external links open in a new tab, internal ones do not', async ({ page }) 
   }
 });
 
-test('phone hero leads with the apps and keeps Mousam below the first screen', async ({
-  page,
-  isMobile,
-}) => {
-  await page.goto('');
-  const lineup = page.locator('#apps ul').first();
-  if (!isMobile) {
-    await expect(page.getByRole('link', { name: 'Explore the apps' })).toBeHidden();
-    return;
-  }
-  await expect(page.getByRole('link', { name: 'Explore the apps' })).toBeVisible();
-  for (const name of ['Mousam', 'Wayfare', 'BrewLens', 'Splitly']) {
-    await expect(lineup.getByRole('link', { name: new RegExp(name) })).toBeVisible();
-  }
-  const mousam = await page.locator('#mousam').boundingBox();
-  expect(mousam!.y).toBeGreaterThan(page.viewportSize()!.height);
-});
-
 test('about links to the portfolio, each social and email', async ({ page }) => {
   await page.goto('');
   const about = page.locator('#about');
-  for (const name of ['Portfolio', 'GitHub', 'LinkedIn', 'X', 'Email'])
-    await expect(
-      about.getByRole('link', { name: new RegExp(`^${name}( \\(opens in a new tab\\))?$`) }),
-    ).toBeVisible();
+  for (const name of ['Portfolio', 'GitHub', 'LinkedIn', 'X', 'Email me'])
+    await expect(about.getByRole('link', { name: new RegExp(`^${name}\\b`) })).toBeVisible();
+});
+
+test('footer links to each app on the page and the GitHub organisation', async ({ page }) => {
+  await page.goto('');
+  const footer = page.locator('footer');
+  for (const [name, href] of [
+    ['Aquilox on GitHub', 'https://github.com/aquilox-hq'],
+    ['Mousam', 'https://mousam.aquilox.com/'],
+    ['Wayfare', 'https://wayfare.aquilox.com'],
+    ['BrewLens', 'https://brewlens.aquilox.com/'],
+    ['Splitly', 'https://splitly.aquilox.com/'],
+  ] as const)
+    await expect(footer.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute(
+      'href',
+      href,
+    );
 });
 
 test('has link-preview tags and structured data', async ({ page }) => {
@@ -181,38 +156,23 @@ test('has link-preview tags and structured data', async ({ page }) => {
 
 test('live numbers show in full', async ({ page }) => {
   await page.goto('');
-  // Refreshed at build time, so match the shape: "128,573 downloads · 499 GitHub stars".
-  await expect(page.getByText(/^\d{1,3}(,\d{3})+ downloads · /)).toBeVisible();
+  // Refreshed at build time, so match the shape: "137,436".
+  const stat = page.locator('#mousam dl > div', { hasText: 'Flathub downloads' });
+  await expect(stat.locator('dd')).toHaveText(/^\d{1,3}(,\d{3})+$/);
   await expect(page.locator('main')).not.toContainText('{');
 });
 
-test('each app gets its own section, with its own colours', async ({ page }) => {
+test('each app shows its screenshot and links', async ({ page }) => {
   await page.goto('');
-  for (const [name, hue, action] of [
-    ['Wayfare', 'copper', 'Download'],
-    ['BrewLens', 'green', 'Website'],
-    ['Splitly', 'gold', 'Website'],
-  ]) {
-    const section = page.locator(`section[data-hue="${hue}"]`);
-    await expect(section.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
-    await expect(section.getByRole('link', { name: new RegExp(action) })).toBeVisible();
+  for (const [id, actions] of [
+    ['mousam', ['Visit website', 'GitHub']],
+    ['wayfare', ['Download', 'Website', 'GitHub']],
+    ['brewlens', ['Visit website', 'GitHub']],
+    ['splitly', ['Visit website']],
+  ] as const) {
+    const app = page.locator(`#${id}`);
+    await expect(app.getByRole('img')).toBeVisible();
+    for (const name of actions)
+      await expect(app.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
   }
-  const bg = (hue: string) =>
-    page
-      .locator(`section[data-hue="${hue}"]`)
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(await bg('green')).not.toBe(await bg('gold'));
-  expect(await bg('copper')).not.toBe(await bg('gold'));
-});
-
-test('Wayfare shows a different screenshot in each theme', async ({ page }) => {
-  const shown = async (theme: string) => {
-    await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
-    await page.goto('');
-    const img = page.locator('#wayfare img[alt="Wayfare screenshot"]:visible');
-    await expect(img).toHaveCount(1);
-    return img.getAttribute('src');
-  };
-  const dark = await shown('dark');
-  expect(await shown('light')).not.toBe(dark);
 });
