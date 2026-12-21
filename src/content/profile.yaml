@@ -12,13 +12,9 @@ me:
     - name: GitHub
       handle: '@amit9838'
       url: https://github.com/amit9838
-      icon: lucide:github
     - name: LinkedIn
       handle: Amit Chaudhary
       url: https://www.linkedin.com/in/amit-chaudhary-2b8b22199
-      icon: lucide:linkedin
-      inHeader: true
     - name: X
       handle: '@AMIT0539'
       url: https://x.com/AMIT0539
-      icon: simple-icons:x
