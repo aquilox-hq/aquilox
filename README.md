@@ -19,7 +19,8 @@ Mousam, Wayfare and BrewLens are free and open source. Splitly is free and still
 
 ## What’s on the page
 
-- **Apps**: Mousam up front, then Wayfare, BrewLens and Splitly in their own colour-coded sections, with Ascent and Focal alongside.
+- **Hero**: the Aquilox mark drawn large, with each star an app that links to its section.
+- **Apps**: Mousam, then Wayfare, BrewLens and Splitly, each shown on its own grain texture.
 - **Reviews**: what people have written about Mousam.
 - **About**: a short note about the person behind the studio, with links to GitHub, LinkedIn and X.
 
@@ -29,4 +30,4 @@ Email and social links are in the About section of the page.
 
 ## Credits
 
-Design based on [Full Stack Developer Personal Website](https://dribbble.com/shots/24357096-Full-Stack-Developer-Personal-Website) by Andrei Hudovich.
+The current design is Aquilox’s own. Earlier versions were based on [Full Stack Developer Personal Website](https://dribbble.com/shots/24357096-Full-Stack-Developer-Personal-Website) by Andrei Hudovich.

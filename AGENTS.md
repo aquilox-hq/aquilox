@@ -14,7 +14,7 @@ You write clean, simple, maintainable code. You prioritise clarity over cleverne
 
 The site has:
 
-- one landing page with sections `#apps`, `#reviews` and `#about`, plus per-app sections (`#mousam`, `#wayfare`, `#brewlens`, `#splitly`, …)
+- one landing page with sections `#apps` (holding `#mousam`, `#reviews`, `#wayfare`, `#brewlens` and `#splitly`) and `#about`
 - a 404 page
 - light and dark themes
 - almost no client-side JavaScript
@@ -30,7 +30,7 @@ Deployed to GitHub Pages at `https://aquilox.com/` (custom domain via `public/CN
 - **Astro 7** (static output) with content collections loaded from YAML (`file()` loader)
 - **Tailwind CSS 4** through `@tailwindcss/vite`, configured in CSS (`@theme` in `src/styles/global.css`; there is **no** `tailwind.config.js`)
 - **tailwind-variants** (`tv()`) for component variants
-- **astro-icon** with `@iconify-json/lucide` (UI icons) and `@iconify-json/simple-icons` (brand icons)
+- **astro-icon** with `@iconify-json/lucide`
 - **@astrojs/sitemap** for `sitemap-index.xml`
 - **TypeScript** in strict mode (`astro/tsconfigs/strict`)
 - **Prettier** (+ `prettier-plugin-astro`, `prettier-plugin-tailwindcss`)
@@ -140,7 +140,7 @@ pages/* → components/*, layouts/*
 components/*, layouts/* → lib/*
 ```
 
-- **Only pages and `BaseLayout` read content**, through the helpers in `src/lib/content.ts` (`getProfile`, `getBrand`, `getProjects`, `getReach`). Never call `getCollection` / `getEntry` from a component.
+- **Only pages and `BaseLayout` read content**, through the helpers in `src/lib/content.ts` (`getProfile`, `getBrand`, `getProjects`). Never call `getCollection` / `getEntry` from a component.
 - Components receive data through **props**. A component that fetches content is a design smell.
 - `src/lib/` is framework-free TypeScript (except `content.ts`, which talks to `astro:content`). No markup, no components.
 - `astro.config.mjs` holds site config only: `site`, integrations, Vite plugins.
@@ -155,7 +155,7 @@ components/*, layouts/* → lib/*
 Adding a page means:
 
 1. a file in `src/pages/`, rendering `<BaseLayout title={…} description={…}>` (add `noindex` where the page should stay out of search)
-2. a nav entry in `src/lib/site.ts` only if it is a section of the landing page (the header nav and drawer share that list)
+2. a nav entry in `src/lib/site.ts` only if it is a section of the landing page (written `/#id`, so it works from the 404 page too)
 3. an entry in the sitemap automatically via `@astrojs/sitemap` (no manual edit)
 4. a test in `tests/site.spec.ts` if the page adds behaviour
 5. a README / AGENTS.md update if the page is user-visible
@@ -168,37 +168,40 @@ Create a component only when it is reused, makes a page easier to read, or repre
 
 **Reuse before you build.** Check `src/components/` and `src/lib/` first. These already exist:
 
-| Need                               | Use                                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Any link (internal or external)    | `Link.astro` (`variant`: `accent` / `plain` / `bare`)                                             |
-| Link styled as a button            | `Button.astro` (`variant`: `primary` / `hue` / `outline`; `shape`: `default` / `pill` / `circle`) |
-| Page width wrapper                 | `Container.astro`                                                                                 |
-| Boxed content                      | `Card.astro`                                                                                      |
-| Section heading                    | `SectionHeading.astro`                                                                            |
-| A full app section                 | `AppSection.astro`                                                                                |
-| App screenshot / icon panel        | `AppVisual.astro`                                                                                 |
-| Featured app + screenshot          | `FeaturedApp.astro`                                                                               |
-| Screenshot dialog                  | `EvidenceDialog.astro`                                                                            |
-| Theme toggle                       | `ThemeToggle.astro`                                                                               |
-| Social links                       | `SocialLinks.astro`                                                                               |
-| Header / footer                    | `Header.astro` / `Footer.astro`                                                                   |
-| Logo                               | `LogoMark.astro`                                                                                  |
-| Decorative art                     | `GridField.astro`, `Constellation.astro`, `Cursor.astro`, `PressArt.astro`                        |
-| Document head / meta               | `Seo.astro` (rendered by `BaseLayout`)                                                            |
-| Internal path with the deploy base | `url()` from `src/lib/url.ts`                                                                     |
-| Content access                     | `getProfile`, `getBrand`, `getProjects`, `getReach` from `src/lib/content.ts`                     |
-| Section navigation list            | `nav` from `src/lib/site.ts`                                                                      |
-| Number formatting                  | `fullCount`, `compactCount`, `repoStats`, `dateRange` from `src/lib/format.ts`                    |
+| Need                               | Use                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| Any link (internal or external)    | `Link.astro` (unstyled; pass classes)                               |
+| Link styled as a button            | `Button.astro` (`variant`: `primary` / `outline`; always a pill)    |
+| An app's links as buttons          | `ButtonRow.astro`                                                   |
+| Page frame (width and side rules)  | `Container.astro`                                                   |
+| Two-line section heading           | `SectionHeading.astro`                                              |
+| App logo, name and tagline         | `AppHeading.astro`                                                  |
+| A full app section                 | `AppSection.astro` (`layout`: `fit` / `bleed`; slot fills the tile) |
+| A half-width app                   | `AppCard.astro` (`layout`: `card` / `phone`)                        |
+| Screenshot on a grain texture      | `GrainPanel.astro`                                                  |
+| Thin outline icon beside text      | `LineIcon.astro` (feature lists)                                    |
+| Hero picture                       | `AppOrbs.astro`                                                     |
+| Press quote band                   | `PressBand.astro`                                                   |
+| Request timing bars                | `TimingChart.astro`                                                 |
+| Theme toggle                       | `ThemeToggle.astro`                                                 |
+| Header / footer                    | `Header.astro` / `Footer.astro`                                     |
+| Logo                               | `LogoMark.astro`                                                    |
+| Decorative art                     | `Constellation.astro` (404 page)                                    |
+| Document head / meta               | `Seo.astro` (rendered by `BaseLayout`)                              |
+| Internal path with the deploy base | `url()` from `src/lib/url.ts`                                       |
+| Content access                     | `getProfile`, `getBrand`, `getProjects` from `src/lib/content.ts`   |
+| Section navigation list            | `nav` from `src/lib/site.ts`                                        |
+| Number formatting                  | `fullCount`, `compactCount`, `slug` from `src/lib/format.ts`        |
 
 ### Variants
 
-Use `tailwind-variants` (`tv()`), with a string-union prop (`variant`, `shape`, `hue`), not boolean flags.
+Use `tailwind-variants` (`tv()`), with a string-union prop (`variant`, `layout`, `size`), not boolean flags.
 
 ### Interactive bits
 
 Use native elements and keep JavaScript tiny:
 
-- `<dialog>` for the mobile drawer and the screenshot viewer (Escape, backdrop click, focus)
+- `<dialog>` for any overlay (Escape, backdrop click, focus)
 - `<button>` for toggles
 - CSS (`:hover`, `:focus-visible`, `prefers-reduced-motion`) before JavaScript
 
@@ -230,28 +233,28 @@ Design references live in `docs/design-ref/` (third-party screenshots, local onl
 
 ### Aquilox design rules
 
-- The look is editorial and calm: a cool navy dark theme and an off-white light theme, one blue signal, serif display headings over a sans body.
-- Build from the existing primitives first (`Container`, `Button`, `Link`, `Card`, `SectionHeading`) and match their sizes and spacing.
-- Page content sits in `Container` (`--container-column` = 800px); full-bleed app sections (`AppSection`) set their own background and use their own `Container`.
-- Each app section has its own hue (`data-hue` = `blue` / `green` / `gold` / `copper`), swapping `--color-hue`, `--color-hue-ink`, `--color-hue-wash`, `--color-hue-soft` and `--color-on-hue`.
+- The look is a white studio (near-black in the dark theme): one sans typeface, hairline rules, neutral greys. The colour comes from each app's grain texture in `src/assets/textures/`.
+- Build from the existing primitives first (`Container`, `Button`, `Link`, `SectionHeading`, `GrainPanel`) and match their sizes and spacing.
+- Content sits in `Container`, the 1180px frame with a hairline on each side. Sections are separated by a full-width `border-b border-line`. Only `PressBand` drops the frame; it is dark in both themes.
+- App sections lead with the logo above the name, then a two-line tagline. The tagline's second line is `text-muted`; other headings have two lines, the second in `text-soft`. `soft` only meets contrast for large text (24px and up).
 - Every screen must work in light and dark, from 320px wide to large desktops, with long names and descriptions (truncate or wrap, never overflow).
-- Icons come from `astro-icon` (`lucide:*` for UI, `simple-icons:*` for brands). Platform logos use the existing components.
+- Icons come from `astro-icon` (`lucide:*`).
 - Interactive elements are real `<a>` / `<button>` elements with an accessible name (`aria-label` for icon-only controls), visible focus and keyboard support.
 
 ---
 
 ## Styling Rules
 
-- **Colours exist only as tokens in `src/styles/global.css`** (`--color-page`, `--color-surface`, `--color-line`, `--color-strong`, `--color-body`, `--color-muted`, `--color-accent`, `--color-accent-ink`, `--color-on-accent`, hue tokens, …). Tailwind's default palette is disabled. Use token classes (`bg-surface`, `text-muted`), never hex or arbitrary colours. `npm run lint:tokens` enforces this (`src/assets/` artwork is exempt).
+- **Colours exist only as tokens in `src/styles/global.css`** (`--color-page`, `--color-surface`, `--color-line`, `--color-strong`, `--color-body`, `--color-muted`, `--color-accent`, `--color-pill`, …). Tailwind's default palette is disabled. Use token classes (`bg-surface`, `text-muted`), never hex or arbitrary colours. `npm run lint:tokens` enforces this (`src/assets/` artwork is exempt).
 - Every text colour must meet WCAG AA in **both** themes. Light-theme values live in `:root[data-theme='light']`. Check with `npm run lint:contrast`.
-- Blue `--color-accent` is for decoration and primary buttons. Text in the accent colour uses `--color-accent-ink`.
-- A new token goes in `@theme`, in the light-theme override when it must flip, and in every hue set it belongs to.
-- **Typefaces:** Figtree (`font-sans`, body and UI) and Source Serif 4 (`font-serif`, headings). The system monospace stack (`font-mono`) is for the header only: the `aquilox` wordmark and the nav links. Don't use it elsewhere. Don't add fonts, and no fallback stacks beyond that one.
-- Paragraph line height is **1.5** site-wide via the theme. Don't add `leading-*` to paragraphs. Only display text (page titles, stat numbers: `leading-[1.1]`) and tags override it.
+- Blue `--color-accent` is for the logo and the focus ring, never text. Primary buttons are `bg-pill`.
+- A new token goes in `@theme`, and in the light-theme override when it must flip.
+- **Typeface:** Plus Jakarta Sans (`font-sans`) for everything. Headings are weight 500 (set globally). Don't add fonts.
+- Paragraph line height is **1.55** site-wide via the theme. Don't add `leading-*` to paragraphs. Only headings and stat numbers override it. In a `tv()` string, put `leading-*` after the `text-*` size, or tailwind-merge drops it.
 - Tailwind utility classes only. No inline `style` (except values known only at runtime), no CSS modules, no new `.css` files. `src/styles/global.css` is the only stylesheet.
 - `dark:` is rarely needed: tokens flip with `data-theme`. Use it only when a token can't express the difference.
 - If a class string repeats across files, give it a primitive rather than copying it.
-- Mobile-first. Breakpoints: `sm` 640px (type and stats), `md` 768px (header switches from drawer to inline nav), `lg` for the two-column app sections. Nothing may scroll horizontally from 320px up.
+- Mobile-first. Breakpoints: `xs` 481px (hero orbs, feature lists), `md` 861px (section links in the header, two-column sections); both are set in `@theme`. Nothing may scroll horizontally from 320px up.
 
 ---
 
@@ -260,7 +263,7 @@ Design references live in `docs/design-ref/` (third-party screenshots, local onl
 - Real `<a>` / `<button>` elements, 44px minimum touch targets, `aria-label` on icon-only controls, decorative icons `aria-hidden`.
 - Heading levels stay in order on every page.
 - Dialogs trap focus, close on Escape and lock scroll.
-- Honour `prefers-reduced-motion` for every animation (the blink, pulse and page transitions already do).
+- Honour `prefers-reduced-motion` for every animation (the orb turn, 404 stars and page transitions already do).
 - Focus is always visible (`:focus-visible` is styled globally).
 
 ---
@@ -269,13 +272,11 @@ Design references live in `docs/design-ref/` (third-party screenshots, local onl
 
 This is a static site. There is no app state to manage.
 
-| State                      | Where                                                                                  |
-| -------------------------- | -------------------------------------------------------------------------------------- |
-| Theme                      | `localStorage.theme`, applied before first paint by an inline script in `BaseLayout`   |
-| Drawer / screenshot dialog | native `<dialog>` open/close; no state library                                         |
-| Logo typing                | `html[data-typing]`, once per session                                                  |
-| Section anchors            | plain `id` attributes + CSS `scroll-margin-top`                                        |
-| Everything else            | CSS (`:hover`, `:focus-visible`, `prefers-reduced-motion`) or a few lines of inline JS |
+| State           | Where                                                                                  |
+| --------------- | -------------------------------------------------------------------------------------- |
+| Theme           | `localStorage.theme`, applied before first paint by an inline script in `BaseLayout`   |
+| Section anchors | plain `id` attributes                                                                  |
+| Everything else | CSS (`:hover`, `:focus-visible`, `prefers-reduced-motion`) or a few lines of inline JS |
 
 - Never duplicate content into client state; the content is rendered at build time.
 - Keep `theme` as the storage key; changing it would lose users' saved preference.
@@ -311,9 +312,11 @@ This is a static site. There is no app state to manage.
 - YAML files are **keyed maps** (`id:` as the key), not lists with an `id` field: schemas use `z.strictObject`, which rejects an `id` key.
 - Every schema is `strictObject`. To add a field, add it to `src/content.config.ts` first.
 - The content ids are fixed: `profile` entry `me`, `brand` entry `aquilox` (`getProfile` / `getBrand` throw otherwise).
-- Project tiers decide where an app appears: `flagship` (the first one is the hero), `showcase` (a full `AppSection`), `compact`. `order` controls the sequence; `hue` (`blue` / `green` / `gold` / `copper`) sets the section's colour.
+- Project tiers decide where an app appears: `flagship` (the first one leads the page), `showcase` (the first gets a full `AppSection`, the next two share the split section), `compact` (not on the page). `order` controls the sequence.
+- An app on the page needs `headline`, `platform`, `icon`, `texture` and `screenshot`. Its first link is the main button.
+- `timing` (Wayfare) must match the numbers in its screenshot.
 - `stars`, `forks` and `downloads` in `projects.yaml` are fallbacks. `src/lib/project-stats.ts` refreshes them from GitHub and Flathub at build time. The GitHub API rate-limits anonymous requests, so `HTTP 403` warnings locally are expected. CI passes `GITHUB_TOKEN`.
-- Project images live in `src/assets/projects/` and are imported through the `image()` schema field.
+- Project images live in `src/assets/projects/`, grain textures in `src/assets/textures/`; both are imported through the `image()` schema field.
 - Don't make claims the sources don't support. Quotes must be verbatim, and numbers must come from a checkable source.
 - After changing the name, title or tagline, run `npm run images` so `public/og.png` matches.
 
