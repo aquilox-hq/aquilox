@@ -23,16 +23,16 @@ const { apps } = Astro.props;
 
 // Full class names so Tailwind can see them.
 const places = [
-  { orb: 'top-[46.8%] left-[48.2%] [--size:44%] xs:[--size:50%]' },
-  { orb: 'top-[72.9%] left-[81.8%] [--size:22%]' },
+  { orb: 'top-[46.8%] left-[48.2%] [--size:37%] xs:[--size:42%]' },
+  { orb: 'top-[72.9%] left-[81.8%] [--size:19%]' },
   {
-    orb: 'top-[16.4%] left-[84%] [--size:26%] xs:left-[82.5%]',
+    orb: 'top-[16.4%] left-[84%] [--size:22%] xs:left-[82.5%]',
     // Its label goes above, clear of the big orb below. Close to the edge on phones, so it is
     // pinned to the right there.
     label:
       'top-auto bottom-[calc(100%+8px)] max-xs:right-[-14px] max-xs:left-auto max-xs:translate-x-0',
   },
-  { orb: 'top-[76.8%] left-[15.7%] [--size:24%]' },
+  { orb: 'top-[76.8%] left-[15.7%] [--size:20%]' },
 ];
 ---
 
@@ -101,7 +101,7 @@ const places = [
               src={app.texture}
               alt=""
               widths={[320, 640]}
-              sizes={i === 0 ? '(min-width: 600px) 400px, 60vw' : '220px'}
+              sizes={i === 0 ? '(min-width: 600px) 330px, 50vw' : '180px'}
               loading="eager"
               class="absolute -top-[20%] -left-[20%] size-[140%] max-w-none object-cover"
             />
