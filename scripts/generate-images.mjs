@@ -53,17 +53,13 @@ const font = await dataUri(
 // The hero picture (src/components/AppOrbs.astro): centre and size in % of its square.
 const orbs = await Promise.all(
   [
-    { app: 'mousam', icon: 'mousam.svg', x: 48.2, y: 46.8, size: 50, disc: 32 },
-    { app: 'wayfare', icon: 'wayfare-icon.png', x: 81.8, y: 72.9, size: 22, disc: 42 },
-    { app: 'brewlens', icon: 'brewlens-icon.png', x: 82.5, y: 16.4, size: 26, disc: 42 },
-    { app: 'splitly', icon: 'splitly.svg', x: 15.7, y: 76.8, size: 24, disc: 42 },
+    { app: 'mousam', x: 48.2, y: 46.8, size: 50 },
+    { app: 'wayfare', x: 81.8, y: 72.9, size: 22 },
+    { app: 'brewlens', x: 82.5, y: 16.4, size: 26 },
+    { app: 'splitly', x: 15.7, y: 76.8, size: 24 },
   ].map(async (o) => ({
     ...o,
     texture: await dataUri('image/webp', `src/assets/textures/${o.app}.webp`),
-    icon: await dataUri(
-      o.icon.endsWith('.svg') ? 'image/svg+xml' : 'image/png',
-      `src/assets/projects/${o.icon}`,
-    ),
   })),
 );
 
@@ -81,8 +77,6 @@ const ogHtml = `<!doctype html><html><head><style>
   .orbs { position: absolute; right: 24px; top: 62px; width: 480px; height: 480px; }
   .orbs > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .orb { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background-size: cover; background-position: center; }
-  .orb i { position: absolute; inset: 0; margin: auto; aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-items: center; }
-  .orb img { width: 62%; border-radius: 22%; }
 </style></head><body>
   <div class="logo">${mark}${og.name}</div>
   <h1>${og.headline[0]}<br><span>${og.headline[1]}</span></h1>
@@ -90,7 +84,7 @@ const ogHtml = `<!doctype html><html><head><style>
   <div class="facts">${og.facts.map((f) => `<span>${f}</span>`).join('')}</div>
   <div class="orbs">
     <svg viewBox="0 0 560 560" fill="none" stroke="#7d8590" stroke-width="1.5"><path d="M88 430 L270 262 L462 92"/><path d="M270 262 L458 408" stroke-dasharray="2 7" stroke-linecap="round"/></svg>
-    ${orbs.map((o) => `<div class="orb" style="left:${o.x}%;top:${o.y}%;width:${o.size}%;background-image:url(${o.texture})"><i style="width:${o.disc}%"><img src="${o.icon}"></i></div>`).join('')}
+    ${orbs.map((o) => `<div class="orb" style="left:${o.x}%;top:${o.y}%;width:${o.size}%;background-image:url(${o.texture})"></div>`).join('')}
   </div>
 </body></html>`;
 
