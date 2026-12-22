@@ -23,15 +23,15 @@ const { apps } = Astro.props;
 
 // Full class names so Tailwind can see them.
 const places = [
-  { orb: 'top-[46.8%] left-[48.2%] w-[44%] xs:w-1/2', disc: 'w-[27%]' },
-  { orb: 'top-[72.9%] left-[81.8%] w-[22%]', disc: 'w-[35%]' },
+  { orb: 'top-[46.8%] left-[48.2%] [--size:44%] xs:[--size:50%]', disc: 'w-[27%]' },
+  { orb: 'top-[72.9%] left-[81.8%] [--size:22%]', disc: 'w-[35%]' },
   {
-    orb: 'top-[16.4%] left-[84%] w-[26%] xs:left-[82.5%]',
+    orb: 'top-[16.4%] left-[84%] [--size:26%] xs:left-[82.5%]',
     disc: 'w-[35%]',
     // Close to the edge on phones, so its label is pinned to the right there.
     label: 'max-xs:right-[-14px] max-xs:left-auto max-xs:translate-x-0',
   },
-  { orb: 'top-[76.8%] left-[15.7%] w-[24%]', disc: 'w-[35%]' },
+  { orb: 'top-[76.8%] left-[15.7%] [--size:24%]', disc: 'w-[35%]' },
 ];
 ---
 
@@ -61,8 +61,9 @@ const places = [
           href={app.href}
           data-orb
           class:list={[
-            // Drops behind its neighbours until the glow has faded, so it never tints them.
-            'group absolute -translate-x-1/2 -translate-y-1/2 transition-[z-index] delay-600 duration-0 hover:-z-10 hover:delay-0 focus-visible:-z-10 focus-visible:delay-0',
+            // Centred with margins: a transform or z-index here would trap the glow (-z-10) in this
+            // link, and it would cover the neighbouring orbs instead of sitting behind them all.
+            'group absolute -mt-[calc(var(--size)/2)] -ml-[calc(var(--size)/2)] w-(--size)',
             place.orb,
           ]}
         >
@@ -71,7 +72,7 @@ const places = [
             alt=""
             width={64}
             loading="eager"
-            class="pointer-events-none absolute -inset-[10%] size-[120%] max-w-none scale-90 rounded-full object-cover opacity-0 blur-2xl transition duration-600 ease-out-soft group-hover:scale-100 group-hover:opacity-45 group-focus-visible:scale-100 group-focus-visible:opacity-45 motion-reduce:transition-none"
+            class="pointer-events-none absolute -inset-[10%] -z-10 size-[120%] max-w-none scale-90 rounded-full object-cover opacity-0 blur-2xl transition duration-600 ease-out-soft group-hover:scale-100 group-hover:opacity-45 group-focus-visible:scale-100 group-focus-visible:opacity-45 motion-reduce:transition-none"
           />
           <span class="relative block aspect-square overflow-hidden rounded-full transition-transform duration-600 ease-out-soft group-hover:scale-[1.03] group-hover:duration-200 motion-reduce:transition-none">
             <Image

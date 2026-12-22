@@ -73,7 +73,7 @@ void main() {
   vec3 soft = textureLod(image, bent, 5.0).rgb;
   colour = vec4(mix(texture(image, bent).rgb, soft, 0.45 * strength), 1.0);
   // Faint mist that breathes with the voice.
-  colour.rgb += smoothstep(0.0, 0.4, wisp.x + fold.y * 0.6) * (0.06 + 0.1 * voice) * strength;
+  colour.rgb += smoothstep(0.0, 0.4, wisp.x + fold.y * 0.6) * (0.03 + 0.05 * voice) * strength;
   // Film grain, redrawn 12 times a second.
   float grain = hash(gl_FragCoord.xy + floor(time * 12.0) * 17.0) - 0.5;
   colour.rgb += grain * 0.14 * strength;

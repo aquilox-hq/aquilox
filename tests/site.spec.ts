@@ -116,6 +116,26 @@ test('hero orbs stay still until hovered, then flow', async ({ page, isMobile })
   expect(await changes(), 'still with reduced motion').toBe(false);
 });
 
+test('hero orb glows stay behind every orb', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no hover on touch screens');
+  await page.goto('');
+  const disc = page.locator('#top').getByRole('link', { name: 'Mousam Linux' }).locator('canvas');
+  const box = (await disc.boundingBox())!;
+  // The largest square inside the round disc: a glow may show around it, never on it.
+  const clip = {
+    x: box.x + box.width * 0.16,
+    y: box.y + box.height * 0.16,
+    width: box.width * 0.68,
+    height: box.height * 0.68,
+  };
+  const before = await page.screenshot({ clip });
+  // Every glow at full strength and size, so any overlap would show.
+  await page.addStyleTag({
+    content: '[data-orb] > img { opacity: 1 !important; scale: 3 !important; transition: none; }',
+  });
+  expect(before.equals(await page.screenshot({ clip })), 'disc is untouched').toBe(true);
+});
+
 test('"Get in touch" scrolls to the contact links', async ({ page }) => {
   await page.goto('');
   await page.getByRole('link', { name: 'Get in touch' }).click();
