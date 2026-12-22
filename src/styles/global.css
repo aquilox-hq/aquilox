@@ -16,7 +16,7 @@
 
   --color-page: #0b0e13; /* page background */
   --color-tile: #14181f; /* quiet tiles, hover fills */
-  --color-surface: #171c24; /* outline buttons, cards */
+  --color-surface: #171c24; /* outline buttons, cards, icon discs on the hero orbs */
   --color-line: #232932; /* hairlines: frame, section rules, rows */
   --color-line-strong: #333b47; /* chart tracks, link underlines */
   --color-strong: #f2f4f7; /* headings, primary text */
@@ -33,7 +33,7 @@
   --color-band: #0d1117; /* press band background */
   --color-on-band: #f2f4f7;
   --color-band-muted: #a9b1bd;
-  --color-white: #ffffff; /* icon discs on the hero orbs */
+  --color-white: #ffffff; /* ring on the hero orbs, selected text */
 
   --shadow-pill: 0 0 0 1px var(--color-line), 0 1px 2px rgb(13 17 23 / 0.06);
   --shadow-shot: 0 24px 50px rgb(10 12 16 / 0.5);
@@ -53,14 +53,6 @@
   --container-frame: 1180px;
   --radius-panel: 20px;
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* The grain inside a hero orb: a slow turn. */
-  --animate-turn: turn 80s linear infinite;
-  @keyframes turn {
-    to {
-      transform: rotate(360deg);
-    }
-  }
 
   /* Altair's halo in the 404 constellation: a slow opacity pulse. */
   --animate-pulse-soft: pulse-soft 3.2s ease-in-out infinite;
