@@ -12,14 +12,14 @@ function trackErrors(page: Page) {
 const holdOrbs = (page: Page) =>
   page.addStyleTag({ content: '[data-orb] > * { transform: none !important; }' });
 
-/** The largest square inside a round disc: glows and embers may show around it, never on it. */
+/** A square well inside a disc, clear of its moving outline: glows and embers never show on it. */
 async function insideDisc(disc: Locator) {
   const box = (await disc.boundingBox())!;
   return {
-    x: box.x + box.width * 0.16,
-    y: box.y + box.height * 0.16,
-    width: box.width * 0.68,
-    height: box.height * 0.68,
+    x: box.x + box.width * 0.2,
+    y: box.y + box.height * 0.2,
+    width: box.width * 0.6,
+    height: box.height * 0.6,
   };
 }
 
@@ -256,9 +256,10 @@ test('the outline of a hovered orb bulges towards the pointer', async ({ page, i
   const orb = page.locator('#top').getByRole('link', { name: 'Mousam Linux' });
   /** Where the top edge's curves meet, in % from the left: 50 is a circle. */
   const top = () => orb.evaluate((el) => parseFloat(el.style.getPropertyValue('--outline')));
-  await orb.hover({ position: { x: 215, y: 100 } });
+  const size = (await orb.boundingBox())!.width;
+  await orb.hover({ position: { x: size * 0.88, y: size * 0.4 } });
   await expect.poll(top, { message: 'towards the right' }).toBeGreaterThan(53);
-  await orb.hover({ position: { x: 25, y: 100 } });
+  await orb.hover({ position: { x: size * 0.12, y: size * 0.4 } });
   await expect.poll(top, { message: 'towards the left' }).toBeLessThan(47);
 });
 
@@ -369,5 +370,30 @@ test('each app shows its screenshot and links', async ({ page }) => {
     await expect(app.getByRole('img')).toBeVisible();
     for (const name of actions)
       await expect(app.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
+  }
+});
+
+test('hero labels stay clear of the other orbs at every width', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [320, 390, 480, 600, 900, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const gap = await page.locator('[data-orb]').evaluateAll((orbs) => {
+      const discs = orbs.map((orb) => orb.querySelector('[data-flow]')!.getBoundingClientRect());
+      const labels = orbs.map((orb) => orb.lastElementChild!.getBoundingClientRect());
+      const gaps = labels.flatMap((label, i) =>
+        discs.flatMap((disc, j) => {
+          if (i === j) return [];
+          const radius = disc.width / 2;
+          const x = disc.x + radius;
+          const y = disc.y + radius;
+          const nearX = Math.max(label.left, Math.min(x, label.right));
+          const nearY = Math.max(label.top, Math.min(y, label.bottom));
+          return [Math.hypot(x - nearX, y - nearY) - radius];
+        }),
+      );
+      return Math.min(...gaps);
+    });
+    expect(gap, `gap at ${width}px`).toBeGreaterThan(0);
   }
 });

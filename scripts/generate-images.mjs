@@ -53,10 +53,10 @@ const font = await dataUri(
 // The hero picture (src/components/AppOrbs.astro): centre and size in % of its square.
 const orbs = await Promise.all(
   [
-    { app: 'mousam', x: 48.2, y: 46.8, size: 50 },
-    { app: 'wayfare', x: 81.8, y: 72.9, size: 22 },
-    { app: 'brewlens', x: 82.5, y: 16.4, size: 26 },
-    { app: 'splitly', x: 15.7, y: 76.8, size: 24 },
+    { app: 'mousam', x: 48.2, y: 46.8, size: 42 },
+    { app: 'wayfare', x: 81.8, y: 72.9, size: 19 },
+    { app: 'brewlens', x: 82.5, y: 16.4, size: 22 },
+    { app: 'splitly', x: 15.7, y: 76.8, size: 20 },
   ].map(async (o) => ({
     ...o,
     texture: await dataUri('image/webp', `src/assets/textures/${o.app}.webp`),
