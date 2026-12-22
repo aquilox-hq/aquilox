@@ -17,15 +17,15 @@ interface Particle {
 }
 
 /** A bright centre and the glow around it. */
-interface Ember {
+export interface Ember {
   core: string;
   glow: string;
 }
 
-const between = (min: number, max: number) => min + Math.random() * (max - min);
+export const between = (min: number, max: number) => min + Math.random() * (max - min);
 
 /** The picture's own colours, burning: vivid, with a pale core on dark pages and a deep one on light. */
-function readColours(img: HTMLImageElement, light: boolean): Ember[] {
+export function readColours(img: HTMLImageElement, light: boolean): Ember[] {
   const ctx = new OffscreenCanvas(12, 12).getContext('2d');
   if (!ctx) return [];
   ctx.drawImage(img, 0, 0, 12, 12);
@@ -44,6 +44,47 @@ function readColours(img: HTMLImageElement, light: boolean): Ember[] {
   return embers;
 }
 
+// Shared with the wandering embers (ambient.ts), so both kinds look and move alike.
+/** Dot radius in pixels, before `dotScale`. */
+export const emberSize = () => between(0.5, 1.1);
+/** Orbit radius, in disc radii. */
+export const emberOrbit = () => between(1.08, 1.4);
+/** Larger dots around a larger disc. */
+export const dotScale = (disc: number) => 0.8 + disc / 250;
+/** How far an ember drifts in and out of its orbit, in disc radii. */
+export const swing = (age: number, seed: number) => 0.06 * Math.sin(age * 2 + seed * 40);
+/** An uneven, fire-like brightness. */
+export const flicker = (age: number, seed: number) =>
+  0.75 + 0.25 * Math.sin(age * 11 + seed * 90) * Math.sin(age * 6.3 + seed * 50);
+
+/** Lights up quickly and dies out gently over its life, 0 to 1. */
+export const lifeFade = (age: number, life: number) =>
+  Math.max(0, Math.min(1, age * 2, (life - age) * 1.2));
+/** Burns down as it ages. */
+export const burnDown = (age: number, life: number) => 1 - (0.35 * age) / life;
+
+/** A bright dot in two soft halos. */
+export function drawEmber(
+  ctx: CanvasRenderingContext2D,
+  { core, glow }: Ember,
+  x: number,
+  y: number,
+  size: number,
+  alpha: number,
+): void {
+  for (const [colour, spread, opacity] of [
+    [glow, 4, 0.12],
+    [glow, 2.2, 0.3],
+    [core, 1, 1],
+  ] as const) {
+    ctx.globalAlpha = alpha * opacity;
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(x, y, size * spread, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 /** Returns a function that moves and draws the particles; `strength` is the field, 0 to 1. */
 export function createParticles(canvas: HTMLCanvasElement, img: HTMLImageElement) {
   const ctx = canvas.getContext('2d');
@@ -57,8 +98,8 @@ export function createParticles(canvas: HTMLCanvasElement, img: HTMLImageElement
     // Long enough to settle into orbit and circle, so the field shows.
     life: between(3, 6),
     angle: between(0, Math.PI * 2),
-    orbit: between(1.08, 1.4),
-    size: between(0.5, 1.1),
+    orbit: emberOrbit(),
+    size: emberSize(),
     colour: colours[Math.floor(Math.random() * colours.length)] ?? {
       core: 'currentColor',
       glow: 'currentColor',
@@ -91,40 +132,22 @@ export function createParticles(canvas: HTMLCanvasElement, img: HTMLImageElement
     drift = strength < last ? drift + step * 0.9 : 0;
     last = strength;
 
-    const dot = 0.8 + disc / 250;
+    const dot = dotScale(disc);
     particles = particles.map((old) => {
       const p = old.age > old.life ? emit(0) : old;
       p.age += step;
       if (p.age < 0) return p;
-      // Quick off the rim, then easing into orbit drifting in and out.
+      // Quick off the rim, then easing into an orbit that drifts in and out.
       const settle = 1 - Math.exp(-p.age * 2.4);
       const radius =
-        disc *
-        (0.92 +
-          (p.orbit - 0.92) * settle +
-          0.06 * settle * Math.sin(p.age * 2 + p.orbit * 40) +
-          drift);
+        disc * (0.92 + (p.orbit - 0.92) * settle + settle * swing(p.age, p.orbit) + drift);
       p.angle += (1.6 / p.orbit ** 3) * step;
 
-      const fade = Math.min(1, p.age * 2, (p.life - p.age) * 1.2);
-      const flicker =
-        0.75 + 0.25 * Math.sin(p.age * 11 + p.orbit * 90) * Math.sin(p.age * 6.3 + p.orbit * 50);
-      const alpha = Math.max(0, fade) * flicker * strength;
-      // Burns down as it ages.
-      const size = p.size * dot * (1 - (0.35 * p.age) / p.life);
+      const alpha = lifeFade(p.age, p.life) * flicker(p.age, p.orbit) * strength;
+      const size = p.size * dot * burnDown(p.age, p.life);
       const x = Math.cos(p.angle) * radius;
       const y = Math.sin(p.angle) * radius;
-      for (const [colour, spread, opacity] of [
-        [p.colour.glow, 4, 0.12],
-        [p.colour.glow, 2.2, 0.3],
-        [p.colour.core, 1, 1],
-      ] as const) {
-        ctx.globalAlpha = alpha * opacity;
-        ctx.fillStyle = colour;
-        ctx.beginPath();
-        ctx.arc(x, y, size * spread, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      drawEmber(ctx, p.colour, x, y, size, alpha);
       return p;
     });
   };
