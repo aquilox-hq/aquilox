@@ -91,7 +91,7 @@ test('hero orbs stay still until hovered, then flow', async ({ page, isMobile })
   test.skip(isMobile, 'no hover on touch screens');
   await page.goto('');
   const orb = page.locator('#top').getByRole('link', { name: 'Wayfare Desktop', exact: true });
-  const canvas = orb.locator('canvas');
+  const canvas = orb.locator('[data-flow]');
   // Past the hover zoom, so only the flow can change the picture.
   const changes = async () => {
     await page.waitForTimeout(500);
@@ -119,7 +119,10 @@ test('hero orbs stay still until hovered, then flow', async ({ page, isMobile })
 test('hero orb glows stay behind every orb', async ({ page, isMobile }) => {
   test.skip(isMobile, 'no hover on touch screens');
   await page.goto('');
-  const disc = page.locator('#top').getByRole('link', { name: 'Mousam Linux' }).locator('canvas');
+  const disc = page
+    .locator('#top')
+    .getByRole('link', { name: 'Mousam Linux' })
+    .locator('[data-flow]');
   const box = (await disc.boundingBox())!;
   // The largest square inside the round disc: a glow may show around it, never on it.
   const clip = {
@@ -134,6 +137,28 @@ test('hero orb glows stay behind every orb', async ({ page, isMobile }) => {
     content: '[data-orb] > img { opacity: 1 !important; scale: 3 !important; transition: none; }',
   });
   expect(before.equals(await page.screenshot({ clip })), 'disc is untouched').toBe(true);
+});
+
+test('hero orbs release particles only while hovered', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no hover on touch screens');
+  await page.goto('');
+  const orb = page.locator('#top').getByRole('link', { name: 'Splitly Android' });
+  /** Whether anything is drawn on the particle canvas. */
+  const visible = () =>
+    orb.locator('[data-particles]').evaluate((el: HTMLCanvasElement) => {
+      const { data } = el.getContext('2d')!.getImageData(0, 0, el.width, el.height);
+      return data.some((value) => value > 0);
+    });
+  expect(await visible(), 'none at rest').toBe(false);
+  await orb.hover();
+  await expect.poll(visible, { message: 'released on hover' }).toBe(true);
+  await page.mouse.move(0, 0);
+  await expect.poll(visible, { message: 'gone after leaving' }).toBe(false);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await orb.hover();
+  await page.waitForTimeout(500);
+  expect(await visible(), 'none with reduced motion').toBe(false);
 });
 
 test('"Get in touch" scrolls to the contact links', async ({ page }) => {
