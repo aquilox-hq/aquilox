@@ -27,9 +27,10 @@ const places = [
   { orb: 'top-[72.9%] left-[81.8%] [--size:22%]' },
   {
     orb: 'top-[16.4%] left-[84%] [--size:26%] xs:left-[82.5%]',
-    // Close to the edge on phones, so its label is pinned to the right there. Elsewhere it sits
-    // slightly right, clear of the big orb.
-    label: 'xs:left-[calc(50%+10px)] max-xs:right-[-14px] max-xs:left-auto max-xs:translate-x-0',
+    // Its label goes above, clear of the big orb below. Close to the edge on phones, so it is
+    // pinned to the right there.
+    label:
+      'top-auto bottom-[calc(100%+8px)] max-xs:right-[-14px] max-xs:left-auto max-xs:translate-x-0',
   },
   { orb: 'top-[76.8%] left-[15.7%] [--size:24%]' },
 ];
