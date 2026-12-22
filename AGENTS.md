@@ -124,7 +124,7 @@ src/
   content/                 All site copy as YAML: brand.yaml, profile.yaml, projects.yaml
   components/              Reusable .astro components
   layouts/BaseLayout.astro <head>, Seo, Header, Footer, theme script
-  lib/                     content.ts, site.ts, url.ts, format.ts, project-stats.ts
+  lib/                     content.ts, site.ts, url.ts, format.ts, project-stats.ts, fluid.ts
   pages/                   index.astro, 404.astro
   styles/global.css        The only stylesheet: tokens, fonts, line heights, keyframes
   assets/                  Local images, processed by astro:assets
@@ -263,7 +263,7 @@ Design references live in `docs/design-ref/` (third-party screenshots, local onl
 - Real `<a>` / `<button>` elements, 44px minimum touch targets, `aria-label` on icon-only controls, decorative icons `aria-hidden`.
 - Heading levels stay in order on every page.
 - Dialogs trap focus, close on Escape and lock scroll.
-- Honour `prefers-reduced-motion` for every animation (the orb turn, 404 stars and page transitions already do).
+- Honour `prefers-reduced-motion` for every animation (the hero orbs' flow, 404 stars and page transitions already do).
 - Focus is always visible (`:focus-visible` is styled globally).
 
 ---
@@ -290,7 +290,7 @@ This is a static site. There is no app state to manage.
 - Images go through `astro:assets` (`Image`), with dimensions set to avoid layout shift, and lazy loading below the fold.
 - Fonts are self-hosted through `@fontsource-variable/*`. Never add an external font request.
 - Live numbers (GitHub stars, Flathub downloads) are fetched by `src/lib/project-stats.ts` at **build time**, never in the browser.
-- Animations use `transform` / `opacity` only, and are wrapped in `prefers-reduced-motion: no-preference`.
+- Animations use `transform` / `opacity` only (the one exception is the hero orbs' WebGL flow in `src/lib/fluid.ts`, which runs only while an orb is hovered or focused), and are wrapped in `prefers-reduced-motion: no-preference`.
 
 ---
 
