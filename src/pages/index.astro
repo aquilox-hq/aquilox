@@ -20,8 +20,8 @@ const { flagship, showcase } = await getProjects();
 const featured = flagship[0];
 const [second, ...cards] = showcase;
 
-const orbs = [...flagship, ...showcase].flatMap(({ name, platform, icon, texture }) =>
-  icon && texture ? [{ name, platform, icon, texture, href: `#${slug(name)}` }] : [],
+const orbs = [...flagship, ...showcase].flatMap(({ name, platform, texture }) =>
+  texture ? [{ name, platform, texture, href: `#${slug(name)}` }] : [],
 );
 const stats = featured
   ? [

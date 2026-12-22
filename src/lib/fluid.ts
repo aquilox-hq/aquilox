@@ -1,8 +1,6 @@
 /**
  * Makes a picture stir like a quiet "voice orb" while its link is hovered or focused: it softens,
- * sways and breathes under a shimmer of film grain, then settles back.
- * The picture also bends around the pointer, and `--lean-x` / `--lean-y` on the link let the logo
- * lean towards it.
+ * sways and breathes under a shimmer of film grain, bends around the pointer, then settles back.
  * A canvas over the image draws this with a small WebGL shader. The effect grows from zero, so
  * the first and last frames match the still image underneath.
  * Without WebGL the canvas stays empty and the image simply shows.
@@ -143,13 +141,14 @@ function createPainter(canvas: HTMLCanvasElement, img: HTMLImageElement) {
 
 /**
  * Sets up `link` so the image under `canvas` flows on hover and keyboard focus.
- * `onFrame` runs with each frame, for effects that share the loop.
+ * `onFrame` runs with each frame, for effects that share the loop. Its `x` and `y` say where the
+ * pointer is, from -1 to 1 across and down, easing to 0 when it leaves.
  */
 export function flowOnHover(
   link: HTMLElement,
   canvas: HTMLCanvasElement,
   img: HTMLImageElement,
-  onFrame?: (step: number, strength: number) => void,
+  onFrame?: (step: number, strength: number, x: number, y: number) => void,
 ): void {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let paint: ReturnType<typeof createPainter> | undefined;
@@ -182,10 +181,7 @@ export function flowOnHover(
     if (!running) strength = reach = 0;
 
     paint?.(time, strength, pointer.x, pointer.y, reach);
-    onFrame?.(step, strength);
-    const lean = canvas.clientWidth * 0.06 * reach;
-    link.style.setProperty('--lean-x', `${(pointer.x * lean).toFixed(2)}px`);
-    link.style.setProperty('--lean-y', `${(-pointer.y * lean).toFixed(2)}px`);
+    onFrame?.(step, strength, pointer.x * 2 * reach, -pointer.y * 2 * reach);
     if (running) requestAnimationFrame(frame);
   };
 

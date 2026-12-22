@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** Collects console errors and uncaught exceptions for the page's lifetime. */
 function trackErrors(page: Page) {
@@ -6,6 +6,21 @@ function trackErrors(page: Page) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   return errors;
+}
+
+/** Stops the orbs floating, for tests that compare pixels. */
+const holdOrbs = (page: Page) =>
+  page.addStyleTag({ content: '[data-orb] > * { transform: none !important; }' });
+
+/** The largest square inside a round disc: glows and embers may show around it, never on it. */
+async function insideDisc(disc: Locator) {
+  const box = (await disc.boundingBox())!;
+  return {
+    x: box.x + box.width * 0.16,
+    y: box.y + box.height * 0.16,
+    width: box.width * 0.68,
+    height: box.height * 0.68,
+  };
 }
 
 for (const theme of ['dark', 'light'] as const) {
@@ -87,29 +102,25 @@ test('hero orbs link to each app', async ({ page }) => {
   }
 });
 
-test('hero orbs stay still until hovered, then flow', async ({ page, isMobile }) => {
+test('hero orb textures stay still until hovered, then flow', async ({ page, isMobile }) => {
   test.skip(isMobile, 'no hover on touch screens');
   await page.goto('');
+  await holdOrbs(page);
   const orb = page.locator('#top').getByRole('link', { name: 'Wayfare Desktop', exact: true });
   const canvas = orb.locator('[data-flow]');
   // Past the hover zoom, so only the flow can change the picture.
   const changes = async () => {
     await page.waitForTimeout(500);
-    const before = await canvas.screenshot();
+    const clip = await insideDisc(canvas);
+    const before = await page.screenshot({ clip });
     await page.waitForTimeout(500);
-    return !before.equals(await canvas.screenshot());
+    return !before.equals(await page.screenshot({ clip }));
   };
   expect(await changes(), 'still at rest').toBe(false);
   await orb.hover();
   expect(await changes(), 'flows on hover').toBe(true);
-  const lean = () => orb.evaluate((el) => parseFloat(el.style.getPropertyValue('--lean-x')));
-  await orb.hover({ position: { x: 20, y: 60 } });
-  await expect.poll(lean, { message: 'logo leans left' }).toBeLessThan(-0.5);
-  await orb.hover({ position: { x: 100, y: 60 } });
-  await expect.poll(lean, { message: 'logo leans right' }).toBeGreaterThan(0.5);
   await page.mouse.move(0, 0);
   await expect.poll(changes, { message: 'settles after leaving' }).toBe(false);
-  expect(await lean(), 'logo back in the centre').toBeCloseTo(0);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await orb.hover();
@@ -119,18 +130,12 @@ test('hero orbs stay still until hovered, then flow', async ({ page, isMobile })
 test('hero orb glows stay behind every orb', async ({ page, isMobile }) => {
   test.skip(isMobile, 'no hover on touch screens');
   await page.goto('');
+  await holdOrbs(page);
   const disc = page
     .locator('#top')
     .getByRole('link', { name: 'Mousam Linux' })
     .locator('[data-flow]');
-  const box = (await disc.boundingBox())!;
-  // The largest square inside the round disc: a glow may show around it, never on it.
-  const clip = {
-    x: box.x + box.width * 0.16,
-    y: box.y + box.height * 0.16,
-    width: box.width * 0.68,
-    height: box.height * 0.68,
-  };
+  const clip = await insideDisc(disc);
   const before = await page.screenshot({ clip });
   // Every glow at full strength and size, so any overlap would show.
   await page.addStyleTag({
@@ -159,6 +164,102 @@ test('hero orbs release particles only while hovered', async ({ page, isMobile }
   await orb.hover();
   await page.waitForTimeout(500);
   expect(await visible(), 'none with reduced motion').toBe(false);
+});
+
+test('wandering embers are pulled in by a hovered orb', async ({ page, isMobile }) => {
+  await page.goto('');
+  const orb = page.locator('#top').getByRole('link', { name: 'Splitly Android' });
+  /** Average distance of the embers from the orb, in disc radii. Null when none are drawn. */
+  const distance = () =>
+    page.locator('[data-ambient]').evaluate((el: HTMLCanvasElement) => {
+      const box = el.getBoundingClientRect();
+      const disc = document
+        .querySelector('[data-orb]:nth-of-type(4) [data-flow]')!
+        .getBoundingClientRect();
+      const { data } = el.getContext('2d')!.getImageData(0, 0, el.width, el.height);
+      let total = 0;
+      let count = 0;
+      for (let i = 3; i < data.length; i += 4) {
+        if (!data[i]) continue;
+        const pixel = (i - 3) / 4;
+        const x = box.x + ((pixel % el.width) / el.width) * box.width;
+        const y = box.y + (Math.floor(pixel / el.width) / el.height) * box.height;
+        total += Math.hypot(x - disc.x - disc.width / 2, y - disc.y - disc.height / 2);
+        count++;
+      }
+      return count ? total / count / (disc.width / 2) : null;
+    });
+  await expect.poll(distance, { message: 'spread out at rest' }).toBeGreaterThan(2);
+  if (!isMobile) {
+    await orb.hover();
+    await expect
+      .poll(distance, { message: 'pulled into orbit', timeout: 15_000 })
+      .toBeLessThan(1.7);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(distance, { message: 'none with reduced motion' }).toBeNull();
+});
+
+test('hero orbs float, and a hovered one draws the others in', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no hover on touch screens');
+  await page.goto('');
+  const orb = (name: string) => page.locator('#top').getByRole('link', { name });
+  /** How far Mousam has moved from its place, in pixels to the right. */
+  const shift = () =>
+    orb('Mousam Linux').evaluate((el) => parseFloat(el.style.getPropertyValue('--pull-x')) || 0);
+  await expect.poll(shift, { message: 'floats at rest' }).not.toBe(0);
+  expect(Math.abs(await shift()), 'only slightly').toBeLessThan(5);
+
+  /** The furthest any corner of the Mousam disc's outline is from a circle's 50%. */
+  const ripple = () =>
+    orb('Mousam Linux').evaluate((el) =>
+      Math.max(
+        ...(el.style.getPropertyValue('--outline').match(/[\d.]+/g) ?? ['50']).map((n) =>
+          Math.abs(Number(n) - 50),
+        ),
+      ),
+    );
+  await expect.poll(ripple, { message: 'outline shifts' }).toBeGreaterThan(1);
+  expect(await ripple(), 'only slightly').toBeLessThan(5);
+
+  // Splitly is to its left, BrewLens to its right.
+  await orb('Splitly Android').hover();
+  await expect.poll(shift, { message: 'drawn to Splitly', timeout: 10_000 }).toBeLessThan(-5);
+  await orb('BrewLens Web').hover();
+  await expect.poll(shift, { message: 'drawn to BrewLens', timeout: 10_000 }).toBeGreaterThan(5);
+});
+
+test('pulled orbs swing sideways as well as inwards', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no hover on touch screens');
+  await page.goto('');
+  const orb = (name: string) => page.locator('#top').getByRole('link', { name });
+  await orb('Mousam Linux').hover();
+  await page.waitForTimeout(1500);
+  const seen: number[] = [];
+  /** How widely Splitly has moved across the line to Mousam so far, in pixels. */
+  const swing = async () => {
+    seen.push(
+      await orb('Splitly Android').evaluate((el) => {
+        const x = parseFloat(el.style.getPropertyValue('--pull-x'));
+        const y = parseFloat(el.style.getPropertyValue('--pull-y'));
+        return x * 0.68 + y * 0.73;
+      }),
+    );
+    return Math.max(...seen) - Math.min(...seen);
+  };
+  await expect.poll(swing, { timeout: 12_000, intervals: [200] }).toBeGreaterThan(10);
+});
+
+test('the outline of a hovered orb bulges towards the pointer', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no hover on touch screens');
+  await page.goto('');
+  const orb = page.locator('#top').getByRole('link', { name: 'Mousam Linux' });
+  /** Where the top edge's curves meet, in % from the left: 50 is a circle. */
+  const top = () => orb.evaluate((el) => parseFloat(el.style.getPropertyValue('--outline')));
+  await orb.hover({ position: { x: 215, y: 100 } });
+  await expect.poll(top, { message: 'towards the right' }).toBeGreaterThan(53);
+  await orb.hover({ position: { x: 25, y: 100 } });
+  await expect.poll(top, { message: 'towards the left' }).toBeLessThan(47);
 });
 
 test('"Get in touch" scrolls to the contact links', async ({ page }) => {

@@ -6,16 +6,16 @@ import Link from './Link.astro';
 /**
  * The hero picture: the Aquilox mark drawn large, each star an app that links to its section.
  * Apps take the places below in order, so the first (the featured app) is the big one.
- * The orbs are still; on hover or focus the texture stirs like a voice orb and
- * bends around the pointer (src/lib/fluid.ts), while the disc fades, the logo lifts off it
- * and the texture glows softly behind the orb, circled by particles (src/lib/particles.ts).
+ * The orbs float, wobble and pull on each other (src/lib/tether.ts). On hover or focus the texture
+ * stirs like a voice orb and bends around the pointer (src/lib/fluid.ts), and it glows softly behind
+ * the orb, circled by particles (src/lib/particles.ts).
+ * A few embers wander between the orbs until one pulls them in (src/lib/ambient.ts).
  */
 interface Props {
   apps: {
     name: string;
     platform?: string;
     href: string;
-    icon: ImageMetadata;
     texture: ImageMetadata;
   }[];
 }
@@ -23,19 +23,19 @@ const { apps } = Astro.props;
 
 // Full class names so Tailwind can see them.
 const places = [
-  { orb: 'top-[46.8%] left-[48.2%] [--size:44%] xs:[--size:50%]', disc: 'w-[27%]' },
-  { orb: 'top-[72.9%] left-[81.8%] [--size:22%]', disc: 'w-[35%]' },
+  { orb: 'top-[46.8%] left-[48.2%] [--size:44%] xs:[--size:50%]' },
+  { orb: 'top-[72.9%] left-[81.8%] [--size:22%]' },
   {
     orb: 'top-[16.4%] left-[84%] [--size:26%] xs:left-[82.5%]',
-    disc: 'w-[35%]',
-    // Close to the edge on phones, so its label is pinned to the right there.
-    label: 'max-xs:right-[-14px] max-xs:left-auto max-xs:translate-x-0',
+    // Close to the edge on phones, so its label is pinned to the right there. Elsewhere it sits
+    // slightly right, clear of the big orb.
+    label: 'xs:left-[calc(50%+10px)] max-xs:right-[-14px] max-xs:left-auto max-xs:translate-x-0',
   },
-  { orb: 'top-[76.8%] left-[15.7%] [--size:24%]', disc: 'w-[35%]' },
+  { orb: 'top-[76.8%] left-[15.7%] [--size:24%]' },
 ];
 ---
 
-<div class="relative isolate mx-auto aspect-square w-full max-w-[560px]">
+<div data-orbs class="relative isolate mx-auto aspect-square w-full max-w-[560px]">
   <!-- A shooting star now and then. The tail's tilt (18deg) follows its 3:1 path. -->
   <div
     aria-hidden="true"
@@ -50,9 +50,24 @@ const places = [
     class="absolute inset-0 -z-20 size-full stroke-soft"
     stroke-width="1.5"
   >
-    <path d="M88 430 L270 262 L462 92"></path>
-    <path d="M270 262 L458 408" stroke-dasharray="2 7" stroke-linecap="round"></path>
+    <!-- Which orbs each line joins, by index; src/lib/tether.ts keeps them attached. -->
+    <line data-bond="3 0" x1="88" y1="430" x2="270" y2="262"></line>
+    <line data-bond="0 2" x1="270" y1="262" x2="462" y2="92"></line>
+    <line
+      data-bond="0 1"
+      x1="270"
+      y1="262"
+      x2="458"
+      y2="408"
+      stroke-dasharray="2 7"
+      stroke-linecap="round"
+    ></line>
   </svg>
+  <canvas
+    data-ambient
+    aria-hidden="true"
+    class="pointer-events-none absolute -inset-[10%] -z-10 size-[120%]"
+  ></canvas>
   {places.map((place, i) => {
     const app = apps[i];
     return (
@@ -61,8 +76,9 @@ const places = [
           href={app.href}
           data-orb
           class:list={[
-            // Centred with margins: a transform or z-index here would trap the glow (-z-10) in this
-            // link, and it would cover the neighbouring orbs instead of sitting behind them all.
+            // Its layers move by --pull (tether.ts), not the link. Centred with margins: a transform
+            // or z-index here would trap the glow (-z-10) in this link, and it would cover the
+            // neighbouring orbs instead of sitting behind them all.
             'group absolute -mt-[calc(var(--size)/2)] -ml-[calc(var(--size)/2)] w-(--size)',
             place.orb,
           ]}
@@ -72,14 +88,14 @@ const places = [
             alt=""
             width={64}
             loading="eager"
-            class="pointer-events-none absolute -inset-[10%] -z-10 size-[120%] max-w-none scale-90 rounded-full object-cover opacity-0 blur-2xl transition duration-600 ease-out-soft group-hover:scale-100 group-hover:opacity-45 group-focus-visible:scale-100 group-focus-visible:opacity-45 motion-reduce:transition-none"
+            class="pointer-events-none absolute -inset-[10%] -z-10 size-[120%] max-w-none scale-90 rounded-full object-cover opacity-0 blur-2xl transform-[translate(var(--pull-x,0),var(--pull-y,0))] transition-[scale,opacity] duration-600 ease-out-soft group-hover:scale-100 group-hover:opacity-45 group-focus-visible:scale-100 group-focus-visible:opacity-45 motion-reduce:transition-none"
           />
           <canvas
             data-particles
             aria-hidden="true"
-            class="pointer-events-none absolute -inset-[40%] -z-10 size-[180%]"
+            class="pointer-events-none absolute -inset-[40%] -z-10 size-[180%] transform-[translate(var(--pull-x,0),var(--pull-y,0))]"
           />
-          <span class="relative block aspect-square overflow-hidden rounded-full transition-transform duration-600 ease-out-soft group-hover:scale-[1.03] group-hover:duration-200 motion-reduce:transition-none">
+          <span class="relative block aspect-square overflow-hidden rounded-[var(--outline,50%)] will-change-transform transform-[translate(var(--pull-x,0),var(--pull-y,0))] transition-[scale] duration-600 ease-out-soft group-hover:scale-[1.03] group-hover:duration-200 motion-reduce:transition-none">
             <Image
               src={app.texture}
               alt=""
@@ -89,27 +105,13 @@ const places = [
               class="absolute -top-[20%] -left-[20%] size-[140%] max-w-none object-cover"
             />
             <canvas data-flow aria-hidden="true" class="absolute inset-0 size-full" />
-            <span class="absolute inset-0 rounded-full inset-ring inset-ring-white/20" />
-            <span
-              class:list={[
-                'absolute top-1/2 left-1/2 grid aspect-square -translate-x-1/2 -translate-y-1/2 place-items-center',
-                place.disc,
-              ]}
-            >
-              <span class="absolute inset-0 rounded-full bg-band/50 opacity-0 blur-md transition-opacity duration-600 group-hover:opacity-100 group-hover:duration-200 group-focus-visible:opacity-100 motion-reduce:transition-none" />
-              <span class="absolute inset-0 rounded-full bg-surface transition-opacity duration-600 group-hover:opacity-0 group-hover:duration-200 group-focus-visible:opacity-0 motion-reduce:transition-none" />
-              <Image
-                src={app.icon}
-                alt=""
-                width={128}
-                loading="eager"
-                class="relative h-auto w-[74%] transform-[translate(var(--lean-x,0),var(--lean-y,0))] rounded-[22%] transition-[scale] duration-600 ease-out-soft group-hover:scale-[1.12] group-hover:duration-200 group-focus-visible:scale-[1.12] motion-reduce:transition-none"
-              />
-            </span>
+            {/* Lit from the top left, so the disc reads as a ball. */}
+            <span class="absolute inset-0 rounded-[inherit] bg-radial-[at_32%_26%] from-white/20 via-transparent via-45% to-band/40 inset-ring inset-ring-white/20" />
           </span>
+          {/* Follows only up and down: sideways it could slide over the next disc. */}
           <span
             class:list={[
-              'absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 text-sm whitespace-nowrap text-muted transition-colors duration-600 group-hover:text-strong group-hover:duration-200 group-focus-visible:text-strong motion-reduce:transition-none',
+              'absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 text-sm whitespace-nowrap text-muted transform-[translateY(var(--pull-y,0))] transition-colors duration-600 group-hover:text-strong group-hover:duration-200 group-focus-visible:text-strong motion-reduce:transition-none',
               place.label,
             ]}
           >
@@ -122,14 +124,29 @@ const places = [
 </div>
 
 <script>
+  import { startAmbient, type Field } from '../lib/ambient';
   import { flowOnHover } from '../lib/fluid';
   import { createParticles } from '../lib/particles';
+  import { createTethers } from '../lib/tether';
 
+  const picture = document.querySelector<HTMLElement>('[data-orbs]');
+  const ambient = picture?.querySelector<HTMLCanvasElement>('[data-ambient]');
+  const fields: Field[] = [];
   for (const orb of document.querySelectorAll<HTMLElement>('[data-orb]')) {
     const flow = orb.querySelector<HTMLCanvasElement>('[data-flow]');
     const particles = orb.querySelector<HTMLCanvasElement>('[data-particles]');
     const texture = flow?.parentElement?.querySelector('img');
-    if (flow && particles && texture)
-      flowOnHover(orb, flow, texture, createParticles(particles, texture));
+    if (!flow || !particles || !texture) continue;
+    const field: Field = { orb, texture, strength: 0, x: 0, y: 0 };
+    fields.push(field);
+    const drawParticles = createParticles(particles, texture);
+    flowOnHover(orb, flow, texture, (step, strength, x, y) => {
+      Object.assign(field, { strength, x, y });
+      drawParticles(step, strength);
+    });
+  }
+  if (picture && ambient && fields.length) {
+    const lines = [...picture.querySelectorAll<SVGLineElement>('[data-bond]')];
+    startAmbient(ambient, picture, fields, createTethers(fields, lines, picture, 560));
   }
 </script>
