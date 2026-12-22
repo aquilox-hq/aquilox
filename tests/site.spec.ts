@@ -87,6 +87,80 @@ test('hero orbs link to each app', async ({ page }) => {
   }
 });
 
+test('hero orbs stay still until hovered, then flow', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no hover on touch screens');
+  await page.goto('');
+  const orb = page.locator('#top').getByRole('link', { name: 'Wayfare Desktop', exact: true });
+  const canvas = orb.locator('[data-flow]');
+  // Past the hover zoom, so only the flow can change the picture.
+  const changes = async () => {
+    await page.waitForTimeout(500);
+    const before = await canvas.screenshot();
+    await page.waitForTimeout(500);
+    return !before.equals(await canvas.screenshot());
+  };
+  expect(await changes(), 'still at rest').toBe(false);
+  await orb.hover();
+  expect(await changes(), 'flows on hover').toBe(true);
+  const lean = () => orb.evaluate((el) => parseFloat(el.style.getPropertyValue('--lean-x')));
+  await orb.hover({ position: { x: 20, y: 60 } });
+  await expect.poll(lean, { message: 'logo leans left' }).toBeLessThan(-0.5);
+  await orb.hover({ position: { x: 100, y: 60 } });
+  await expect.poll(lean, { message: 'logo leans right' }).toBeGreaterThan(0.5);
+  await page.mouse.move(0, 0);
+  await expect.poll(changes, { message: 'settles after leaving' }).toBe(false);
+  expect(await lean(), 'logo back in the centre').toBeCloseTo(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await orb.hover();
+  expect(await changes(), 'still with reduced motion').toBe(false);
+});
+
+test('hero orb glows stay behind every orb', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no hover on touch screens');
+  await page.goto('');
+  const disc = page
+    .locator('#top')
+    .getByRole('link', { name: 'Mousam Linux' })
+    .locator('[data-flow]');
+  const box = (await disc.boundingBox())!;
+  // The largest square inside the round disc: a glow may show around it, never on it.
+  const clip = {
+    x: box.x + box.width * 0.16,
+    y: box.y + box.height * 0.16,
+    width: box.width * 0.68,
+    height: box.height * 0.68,
+  };
+  const before = await page.screenshot({ clip });
+  // Every glow at full strength and size, so any overlap would show.
+  await page.addStyleTag({
+    content: '[data-orb] > img { opacity: 1 !important; scale: 3 !important; transition: none; }',
+  });
+  expect(before.equals(await page.screenshot({ clip })), 'disc is untouched').toBe(true);
+});
+
+test('hero orbs release particles only while hovered', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no hover on touch screens');
+  await page.goto('');
+  const orb = page.locator('#top').getByRole('link', { name: 'Splitly Android' });
+  /** Whether anything is drawn on the particle canvas. */
+  const visible = () =>
+    orb.locator('[data-particles]').evaluate((el: HTMLCanvasElement) => {
+      const { data } = el.getContext('2d')!.getImageData(0, 0, el.width, el.height);
+      return data.some((value) => value > 0);
+    });
+  expect(await visible(), 'none at rest').toBe(false);
+  await orb.hover();
+  await expect.poll(visible, { message: 'released on hover' }).toBe(true);
+  await page.mouse.move(0, 0);
+  await expect.poll(visible, { message: 'gone after leaving' }).toBe(false);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await orb.hover();
+  await page.waitForTimeout(500);
+  expect(await visible(), 'none with reduced motion').toBe(false);
+});
+
 test('"Get in touch" scrolls to the contact links', async ({ page }) => {
   await page.goto('');
   await page.getByRole('link', { name: 'Get in touch' }).click();
