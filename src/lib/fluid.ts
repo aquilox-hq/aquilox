@@ -141,11 +141,15 @@ function createPainter(canvas: HTMLCanvasElement, img: HTMLImageElement) {
   };
 }
 
-/** Sets up `link` so the image under `canvas` flows on hover and keyboard focus. */
+/**
+ * Sets up `link` so the image under `canvas` flows on hover and keyboard focus.
+ * `onFrame` runs with each frame, for effects that share the loop.
+ */
 export function flowOnHover(
   link: HTMLElement,
   canvas: HTMLCanvasElement,
   img: HTMLImageElement,
+  onFrame?: (step: number, strength: number) => void,
 ): void {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let paint: ReturnType<typeof createPainter> | undefined;
@@ -178,6 +182,7 @@ export function flowOnHover(
     if (!running) strength = reach = 0;
 
     paint?.(time, strength, pointer.x, pointer.y, reach);
+    onFrame?.(step, strength);
     const lean = canvas.clientWidth * 0.06 * reach;
     link.style.setProperty('--lean-x', `${(pointer.x * lean).toFixed(2)}px`);
     link.style.setProperty('--lean-y', `${(-pointer.y * lean).toFixed(2)}px`);

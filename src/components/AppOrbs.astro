@@ -8,7 +8,7 @@ import Link from './Link.astro';
  * Apps take the places below in order, so the first (the featured app) is the big one.
  * The orbs are still; on hover or focus the texture stirs like a voice orb and
  * bends around the pointer (src/lib/fluid.ts), while the disc fades, the logo lifts off it
- * and the texture glows softly behind the orb.
+ * and the texture glows softly behind the orb, circled by particles (src/lib/particles.ts).
  */
 interface Props {
   apps: {
@@ -74,6 +74,11 @@ const places = [
             loading="eager"
             class="pointer-events-none absolute -inset-[10%] -z-10 size-[120%] max-w-none scale-90 rounded-full object-cover opacity-0 blur-2xl transition duration-600 ease-out-soft group-hover:scale-100 group-hover:opacity-45 group-focus-visible:scale-100 group-focus-visible:opacity-45 motion-reduce:transition-none"
           />
+          <canvas
+            data-particles
+            aria-hidden="true"
+            class="pointer-events-none absolute -inset-[40%] -z-10 size-[180%]"
+          />
           <span class="relative block aspect-square overflow-hidden rounded-full transition-transform duration-600 ease-out-soft group-hover:scale-[1.03] group-hover:duration-200 motion-reduce:transition-none">
             <Image
               src={app.texture}
@@ -83,7 +88,7 @@ const places = [
               loading="eager"
               class="absolute -top-[20%] -left-[20%] size-[140%] max-w-none object-cover"
             />
-            <canvas aria-hidden="true" class="absolute inset-0 size-full" />
+            <canvas data-flow aria-hidden="true" class="absolute inset-0 size-full" />
             <span class="absolute inset-0 rounded-full inset-ring inset-ring-white/20" />
             <span
               class:list={[
@@ -118,10 +123,13 @@ const places = [
 
 <script>
   import { flowOnHover } from '../lib/fluid';
+  import { createParticles } from '../lib/particles';
 
   for (const orb of document.querySelectorAll<HTMLElement>('[data-orb]')) {
-    const canvas = orb.querySelector('canvas');
-    const texture = canvas?.parentElement?.querySelector('img');
-    if (canvas && texture) flowOnHover(orb, canvas, texture);
+    const flow = orb.querySelector<HTMLCanvasElement>('[data-flow]');
+    const particles = orb.querySelector<HTMLCanvasElement>('[data-particles]');
+    const texture = flow?.parentElement?.querySelector('img');
+    if (flow && particles && texture)
+      flowOnHover(orb, flow, texture, createParticles(particles, texture));
   }
 </script>
