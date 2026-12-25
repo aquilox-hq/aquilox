@@ -31,3 +31,5 @@ Email and social links are in the About section of the page.
 ## Credits
 
 The current design is Aquilox’s own. Earlier versions were based on [Full Stack Developer Personal Website](https://dribbble.com/shots/24357096-Full-Stack-Developer-Personal-Website) by Andrei Hudovich.
+
+The icons in `src/icons/` are from [Font Awesome Free](https://fontawesome.com/license/free) (CC BY 4.0).
