@@ -33,9 +33,21 @@
   --color-band: #0d1117; /* press band background */
   --color-on-band: #f2f4f7;
   --color-band-muted: #a9b1bd;
+  --color-band-soft: #98a2ae; /* captions */
+  --color-band-line: #2a313b;
+  --color-band-tile: #22242a; /* screenshot frame, matches Google's dark page */
+  --color-band-edge: #353a43; /* screenshot frame border */
+  --color-gold: #f0b93a; /* highlighted quote, link hover */
+  --color-ubuntu: #e95420; /* source logos */
+  --color-youtube: #f66151;
+  --color-google-blue: #4285f4; /* letters of the Google label, on hover */
+  --color-google-red: #ea4335;
+  --color-google-yellow: #fbbc05;
+  --color-google-green: #34a853;
   --color-white: #ffffff; /* ring on the hero orbs, selected text */
 
   --shadow-pill: 0 0 0 1px var(--color-line), 0 1px 2px rgb(13 17 23 / 0.06);
+  --shadow-vignette: inset 0 0 44px 14px rgb(13 17 23 / 0.85); /* dims a screenshot into the band */
   --shadow-shot: 0 24px 50px rgb(10 12 16 / 0.5);
   --drop-shadow-shot: 0 20px 32px rgb(10 14 24 / 0.45);
 

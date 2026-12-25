@@ -93,14 +93,7 @@ const org = {
       </AppSection>
     )}
 
-    {featured?.quote && (
-      <PressBand
-        app={featured.name}
-        quote={featured.quote}
-        featuredBy={featured.featuredBy}
-        evidence={featured.evidence}
-      />
-    )}
+    {featured?.press && <PressBand {...featured.press} />}
 
     {second && (
       <AppSection project={second} layout="bleed">

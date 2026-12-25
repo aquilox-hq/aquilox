@@ -103,19 +103,33 @@ const projects = defineCollection({
       downloads: z.number().int().nonnegative().optional(), // fallback
       /** Number of distinct Linux distros packaging it (Repology: one per distro, not per release). */
       distros: z.number().int().positive().optional(),
-      /** Press quote: `text` is verbatim from the review, `about` finishes the sentence. */
-      quote: z
+      /** What others say about the app. Anything in quotation marks is verbatim from its source. */
+      press: z
         .strictObject({
-          text: z.string().max(160),
-          about: z.string(),
-          source: z.string(),
-          url: z.url(),
+          heading: z.string(),
+          /** The line under the heading, ending with `highlight` in gold. */
+          intro: z.string(),
+          highlight: z.string(),
+          screenshot: z.strictObject({
+            /** Large text across the screenshot's top edge, in Google's colours on hover. Decorative: `alt` must cover it. */
+            label: z.string(),
+            image: image(),
+            alt: z.string(),
+            caption: z.string(),
+          }),
+          /** Coverage of the app. The first is shown larger. */
+          mentions: z.array(
+            z.strictObject({
+              text: z.string(),
+              icon: z.enum(['ubuntu', 'newspaper', 'youtube']),
+              /** Leads into the linked source, e.g. "Review by". */
+              by: z.string(),
+              source: z.string(),
+              url: z.url(),
+            }),
+          ),
         })
         .optional(),
-      /** Other outlets that covered the project. */
-      featuredBy: z.array(z.strictObject({ name: z.string(), url: z.url() })).optional(),
-      /** A claim backed by a screenshot. */
-      evidence: z.strictObject({ text: z.string(), image: image(), alt: z.string() }).optional(),
     }),
 });
 

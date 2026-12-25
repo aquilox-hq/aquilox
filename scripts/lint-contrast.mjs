@@ -34,7 +34,9 @@ const pairs = [
   ['soft', 'page', 3, 'second heading line (24px and up)'],
   ['on-pill', 'pill', 4.5, 'primary button'],
   ['on-band', 'band', 4.5, 'press heading and links'],
-  ['band-muted', 'band', 4.5, 'press captions'],
+  ['band-muted', 'band', 4.5, 'press body copy'],
+  ['band-soft', 'band', 4.5, 'press screenshot caption'],
+  ['gold', 'band', 4.5, 'press highlight, link hover'],
 ];
 // Reported but not enforced: decorative lines. Every value they accompany is also written out.
 const info = [['line-strong', 'page', 'chart track, underlines (decorative)']];
