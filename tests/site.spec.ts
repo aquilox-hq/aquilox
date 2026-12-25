@@ -411,6 +411,27 @@ test('each app shows its screenshot and links', async ({ page }) => {
   }
 });
 
+test('app screenshots move back on hover while their texture comes forward', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'touch screens have no hover');
+  await page.goto('');
+  for (const id of ['mousam', 'wayfare', 'brewlens', 'splitly']) {
+    const shot = page.locator(`#${id}`).getByRole('img');
+    const panel = shot.locator('..');
+    const texture = panel.locator('img[alt=""]');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(shot).toHaveCSS('scale', '1.02');
+    await panel.hover();
+    await expect(shot).toHaveCSS('scale', '1');
+    await expect(texture).toHaveCSS('scale', '1.01');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(shot).toHaveCSS('scale', '1.02');
+    await expect(texture).toHaveCSS('scale', 'none');
+  }
+});
+
 test('hero labels stay clear of the other orbs at every width', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 390, 480, 600, 900, 1280]) {
