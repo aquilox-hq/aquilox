@@ -3,11 +3,17 @@ import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import { tv, type VariantProps } from 'tailwind-variants';
 
-/** A rounded panel filled with an app's grain texture, with its screenshot on top. */
+/**
+ * A rounded panel filled with an app's grain texture, with its screenshot on top.
+ * On hover the screenshot moves back 2% and the texture comes forward by half that. The screenshot
+ * rests slightly enlarged, so one that runs off the panel never pulls away from its edges.
+ */
 const panel = tv({
   slots: {
-    box: 'relative overflow-hidden rounded-panel',
-    shot: '',
+    box: 'group relative overflow-hidden rounded-panel',
+    grain:
+      'absolute inset-0 size-full object-cover transition-[scale] duration-500 ease-out-soft motion-safe:group-hover:scale-101',
+    shot: 'scale-102 transition-[scale] duration-500 ease-out-soft motion-safe:group-hover:scale-100',
   },
   variants: {
     layout: {
@@ -52,7 +58,7 @@ const sizes =
     alt=""
     widths={[640, 1280]}
     sizes="(min-width: 861px) 770px, 95vw"
-    class="absolute inset-0 size-full object-cover"
+    class={s.grain()}
   />
   <Image
     src={screenshot.image}
