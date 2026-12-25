@@ -29,19 +29,33 @@ mousam:
   flathub: io.github.amit9838.mousam
   downloads: 137436
   distros: 10
-  # In full: "Mousam is more than a match for meteorological software made by the likes of Apple, Microsoft and Google."
-  quote:
-    text: More than a match
-    about: for weather apps from Apple, Microsoft and Google
-    source: OMG! Ubuntu
-    url: https://www.omgubuntu.co.uk/2024/10/mousam-modern-weather-app-for-linux
-  featuredBy:
-    - { name: DistroTube, url: 'https://www.youtube.com/watch?v=-IQ75MwPS0M' }
-    - { name: LinuxLinks, url: 'https://www.linuxlinks.com/mousam-weather-python/' }
-  evidence:
-    text: Google’s AI Overview names Mousam the “best overall desktop” weather app on Linux. November 2026; AI results can vary.
-    image: ../assets/mousam-google-ai-overview.png
-    alt: Google search for best weather app on linux. The AI Overview lists Mousam first, as best overall desktop app.
+  press:
+    heading: Best weather app on Linux
+    intro: Search for it, and Google’s AI Overview calls Mousam
+    highlight: “one of the best all-around weather apps for Linux”
+    screenshot:
+      label: Google
+      image: ../assets/mousam-google-ai-overview.png
+      alt: 'Google search for “best weather app on linux”. The AI Overview begins: Mousam is one of the best all-around weather apps for Linux.'
+      caption: Google search, December 2026. AI results can vary.
+    mentions:
+      # In full: "Mousam is more than a match for meteorological software made by the likes of Apple, Microsoft and Google."
+      - text: “More than a match” for weather apps from Apple, Microsoft and Google
+        icon: ubuntu
+        by: Joey Sneddon,
+        source: OMG! Ubuntu
+        url: https://www.omgubuntu.co.uk/2024/10/mousam-modern-weather-app-for-linux
+      - text: “Mousam gets our firm recommendation.”
+        icon: newspaper
+        by: Review by
+        source: LinuxLinks
+        url: https://www.linuxlinks.com/mousam-weather-python/
+      # The video's title.
+      - text: The Mousam Weather App For Linux
+        icon: youtube
+        by: Video by
+        source: DistroTube
+        url: https://www.youtube.com/watch?v=-IQ75MwPS0M
   links:
     - { label: Visit website, url: 'https://mousam.aquilox.com/' }
     - { label: GitHub, url: 'https://github.com/amit9838/mousam' }

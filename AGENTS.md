@@ -181,7 +181,7 @@ Create a component only when it is reused, makes a page easier to read, or repre
 | Screenshot on a grain texture      | `GrainPanel.astro`                                                       |
 | Thin outline icon beside text      | `LineIcon.astro` (feature lists)                                         |
 | Hero picture                       | `AppOrbs.astro`                                                          |
-| Press quote band                   | `PressBand.astro`                                                        |
+| Press band: screenshot, mentions   | `PressBand.astro`                                                        |
 | Request timing bars                | `TimingChart.astro`                                                      |
 | Theme toggle                       | `ThemeToggle.astro`                                                      |
 | Header / footer                    | `Header.astro` / `Footer.astro`                                          |
@@ -238,7 +238,7 @@ Design references live in `docs/design-ref/` (third-party screenshots, local onl
 - Content sits in `Container`, the 1180px frame with a hairline on each side. Sections are separated by a full-width `border-b border-line`. Only `PressBand` drops the frame; it is dark in both themes.
 - App sections lead with the logo above the name, then a two-line tagline. The tagline's second line is `text-muted`; other headings have two lines, the second in `text-soft`. `soft` only meets contrast for large text (24px and up).
 - Every screen must work in light and dark, from 320px wide to large desktops, with long names and descriptions (truncate or wrap, never overflow).
-- Icons come from `astro-icon` (`lucide:*`).
+- Icons come from `astro-icon` (`lucide:*`). Logos Lucide lacks are SVGs in `src/icons/`, used by file name.
 - Interactive elements are real `<a>` / `<button>` elements with an accessible name (`aria-label` for icon-only controls), visible focus and keyboard support.
 
 ---

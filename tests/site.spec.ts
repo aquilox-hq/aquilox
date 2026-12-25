@@ -35,7 +35,7 @@ for (const theme of ['dark', 'light'] as const) {
     );
     for (const name of [
       'Mousam',
-      '“More than a match” for weather apps from Apple, Microsoft and Google',
+      'Best weather app on Linux',
       'Wayfare',
       'BrewLens',
       'Splitly',
@@ -348,6 +348,44 @@ test('has link-preview tags and structured data', async ({ page }) => {
   expect(ld['@type']).toBe('Organization');
   expect(ld.name).toBe('Aquilox');
   expect(ld.founder.name).toBe('Amit Chaudhary');
+});
+
+test('press mentions link to their sources', async ({ page }) => {
+  await page.goto('');
+  const reviews = page.locator('#reviews');
+  await expect(reviews.getByRole('img')).toBeVisible();
+  for (const [name, href] of [
+    ['OMG! Ubuntu', /omgubuntu\.co\.uk/],
+    ['LinuxLinks', /linuxlinks\.com/],
+    ['DistroTube', /youtube\.com/],
+  ] as const)
+    await expect(reviews.getByRole('link', { name })).toHaveAttribute('href', href);
+});
+
+test('the Google label takes on its colours and rises on hover', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'touch screens have no hover');
+  await page.goto('');
+  const label = page.locator('#reviews figure > span');
+  await expect(label).toHaveText('Google');
+  const colors = () =>
+    label
+      .locator('span')
+      .evaluateAll((letters) => new Set(letters.map((el) => getComputedStyle(el).color)).size);
+  const top = () => label.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const rest = await top();
+  expect(await colors(), 'one colour at rest').toBe(1);
+  for (const target of [label, page.locator('#reviews').getByRole('img')]) {
+    await target.hover();
+    await expect.poll(colors, { message: 'four colours on hover' }).toBe(4);
+    await expect.poll(top, { message: 'rises on hover' }).toBeLessThan(rest - 3);
+    await page.mouse.move(0, 0);
+    await expect.poll(colors, { message: 'one colour after leaving' }).toBe(1);
+    await expect.poll(top, { message: 'settles after leaving' }).toBeCloseTo(rest, 0);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await label.hover();
+  await expect.poll(colors, { message: 'still coloured with reduced motion' }).toBe(4);
+  expect(await top(), 'stays put with reduced motion').toBeCloseTo(rest, 0);
 });
 
 test('live numbers show in full', async ({ page }) => {
